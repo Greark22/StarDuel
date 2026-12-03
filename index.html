@@ -616,10 +616,14 @@ blockquote{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--ouro);b
 #log{max-height:240px;overflow:auto}
 #hand0{--cw:68px;--ch:calc(68px*1.397);flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:6px 4px 4px}
 #hand0 .card{flex:none}
+.board-wrap{display:flex;flex-direction:column;align-items:center}
+.camera{order:-1;margin:0 0 6px}
+#painelCarta.sem-carta{display:none}
 .perfil>div{flex:1 1 calc(100% - 60px)}
 .perfil .btn{flex:1 1 auto}
 .perfil .foto{width:40px;height:40px}
 }
+@media (hover:none){.camera small{display:none}#painelCarta.sem-carta .vazio{display:none}#painelCarta.sem-carta .titulo{display:none}}
 </style>
 </head>
 <body>
@@ -1800,6 +1804,7 @@ function renderPreview(){
  let c=S.hover!=null?acharCarta(S.hover):S.sel?.uid!=null?acharCarta(S.sel.uid):null;
  if(c)S.ultima=c.uid;else if(S.ultima!=null)c=acharCarta(S.ultima);
  if(c&&!S.online?.esp&&(S.p[1].mao.includes(c)||[...S.p[1].monstros,...S.p[1].tras].some(x=>x&&x.carta===c&&(x.virado||x.virada))))c=null;
+ $('painelCarta').classList.toggle('sem-carta',!c);
  if(!c){$('preview').innerHTML='<div class="vazio">Passe o mouse sobre uma carta para ver a arte em tamanho grande, a descrição, o ataque e a defesa.</div>';return}
  const reg=c.estrelas<=4?'Invocação normal.':CONFIG.regraSacrificio==='quantidade'?`Sacrifique ${reqSac(c)} monstro${reqSac(c)>1?'s':''} para invocar.`:`Sacrifique monstros somando ${c.estrelas} estrelas ou mais.`;
  let a=c.atk,d=c.def;
