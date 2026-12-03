@@ -561,6 +561,65 @@ blockquote{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--ouro);b
 .perfil-resumo{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .perfil-resumo span{padding:4px 10px;border-radius:6px;background:var(--bg3);font-size:13px}
 @media (max-width:1000px){.perfil-corpo{grid-template-columns:1fr}}
+/* ===== celular (tela estreita) ===== */
+@media (max-width:700px){
+.tela{display:block}
+.topoInicio{flex-wrap:wrap;gap:10px 12px;padding:12px 16px}
+.topoInicio h1{flex:1 1 100%;font-size:22px}
+#telaInicio .topoInicio h1{flex:1 1 auto}
+.perfil{flex-wrap:wrap;gap:8px;width:100%}
+.perfil>div{flex:1;min-width:0}
+.perfil .btn{padding:8px 10px;font-size:14px}
+#telaHistoria .topoInicio h1,#telaPerfil .topoInicio h1,#telaDecks .topoInicio h1{flex:1 1 auto}
+.corpoInicio,.decks-corpo,.hist-corpo,.perfil-corpo,.tor-corpo{padding:16px;gap:18px;grid-template-columns:minmax(0,1fr)!important}
+.marca{padding:24px 16px 8px}
+.leque .card{--cw:64px}
+.marca h1{font-size:34px}
+.painel{margin:0 16px 24px;padding:18px}
+.regras-sala{grid-template-columns:1fr}
+.sala{grid-template-columns:40px minmax(0,1fr);gap:8px 10px}
+.sala .pill,.sala .btn{grid-column:2;justify-self:start}
+/* modo história */
+#histCaps{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.hist-cap{flex:0 0 220px;scroll-snap-align:start}
+.hist-chefe{grid-template-columns:72px minmax(0,1fr);gap:14px}
+.hist-emb.grande{width:72px;height:72px;font-size:36px}
+.hist-chefe h2{font-size:28px}
+.hist-difs{grid-template-columns:1fr}
+.hist-lado{grid-column:auto}
+/* perfil */
+.niveis th,.niveis td{padding:8px 6px}
+.niveis td.c{width:auto}
+.niveis .chefe small{display:none}
+.niveis .selo{font-size:11px;padding:2px 5px}
+.pers-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* decks */
+#listaDecks{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px}
+.deck-op{flex:0 0 220px;margin:0;scroll-snap-align:start}
+.deck-cab{flex-wrap:wrap;gap:10px}
+.deck-cab h2{font-size:24px}
+.deck-grade{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}
+.modal{width:calc(100vw - 32px);max-width:none;padding:20px 16px}
+/* duelo: mesa primeiro, ações logo abaixo, carta ampliada no fim */
+#app{display:flex;flex-direction:column;height:auto}
+#arena{order:1;padding:6px 8px}
+#side{order:2;border-top:1px solid var(--linha)}
+#painelCarta{order:3;border-top:1px solid var(--linha)}
+.camera{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
+.camera .pre{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.camera button{padding:5px 8px;font-size:12px}
+.camera small{display:none}
+.who{padding:4px 8px}
+.who .avatar{width:34px;height:34px;font-size:15px}
+.pv span{font-size:20px}
+#side .topo h1{font-size:17px}
+#log{max-height:240px;overflow:auto}
+#hand0{--cw:68px;--ch:calc(68px*1.397);flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:6px 4px 4px}
+#hand0 .card{flex:none}
+.perfil>div{flex:1 1 calc(100% - 60px)}
+.perfil .btn{flex:1 1 auto}
+.perfil .foto{width:40px;height:40px}
+}
 </style>
 </head>
 <body>
