@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "usuarios": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        "nome": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 16"
+        },
+        "foto": {
+          ".validate": "newData.isString() && newData.val().length < 60000"
+        }
+      }
+    },
+    "salas": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "criada"
+      ],
+      "$sala": {
+        ".write": "auth != null && (!data.exists() || data.child('dono/uid').val() === auth.uid || data.child('conv/uid').val() === auth.uid || !data.child('conv').exists())",
+        "on": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    },
+    "acoes": {
+      "$sala": {
+        ".read": "auth != null",
+        "$acao": {
+          ".write": "auth != null && !data.exists() && newData.child('de').val() === auth.uid && (root.child('salas/' + $sala + '/dono/uid').val() === auth.uid || root.child('salas/' + $sala + '/conv/uid').val() === auth.uid)"
+        },
+        ".write": "auth != null && !newData.exists() && root.child('salas/' + $sala + '/dono/uid').val() === auth.uid"
+      }
+    },
+    "torneios": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "criado"
+      ],
+      "$t": {
+        ".write": "auth != null && (!data.exists() || data.child('jogadores/' + auth.uid).exists() || (data.child('estado').val() === 'inscricoes' && newData.child('jogadores/' + auth.uid).exists()))"
+      }
+    }
+  }
+}
