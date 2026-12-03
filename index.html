@@ -561,6 +561,15 @@ blockquote{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--ouro);b
 .perfil-resumo{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .perfil-resumo span{padding:4px 10px;border-radius:6px;background:var(--bg3);font-size:13px}
 @media (max-width:1000px){.perfil-corpo{grid-template-columns:1fr}}
+.card.fusao{--f1:#b05aa8;--f2:#5a1f58;--f3:#260a26}
+.especial.tem{cursor:pointer;color:var(--ink);border-style:solid;border-color:rgba(176,90,168,.7);background:rgba(176,90,168,.1)}
+.fus-modal{max-width:760px}
+.fus-op{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:170px;background:none;border:0;color:var(--ink);cursor:pointer}
+div.fus-op{cursor:default}
+#fusFechar{margin-top:16px}
+.fus-op small{font-size:12px;line-height:1.35;color:var(--mut);text-align:center}
+.fus-op .card{--cw:120px;--ch:calc(120px*1.397)}
+.fus-lista p{margin:6px 0 0;font-size:13px}
 /* ===== celular (tela estreita) ===== */
 @media (max-width:700px){
 .tela{display:block}
@@ -835,6 +844,9 @@ blockquote{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--ouro);b
   <div class="modal arm"><h2>Qual armadilha?</h2><p id="armTxt"></p><div class="arm-lista" id="armOps"></div></div>
 </div>
 
+<div class="overlay" id="ovFusao" hidden style="z-index:76">
+  <div class="modal arm fus-modal"><h2 id="fusTit">Fusão</h2><p id="fusTxt"></p><div class="arm-lista" id="fusOps"></div><div class="linha"><button class="btn ghost" id="fusFechar">Fechar</button></div></div>
+</div>
 <div class="overlay" id="ovDeck" hidden>
   <div class="modal"><h2 id="deckTit">Seu deck</h2><p id="deckTxt"></p><div class="linha" id="deckBtns"></div></div>
 </div>
@@ -1010,6 +1022,65 @@ const DB=[
  {"id": "escudoVento", "nome": "Escudo de Vento", "tipo": "armadilha", "icone": "🛡️", "cor": ["#f0faff", "#4a7ab0"], "texto": "Quando atacarem: anule o ataque e compre 1 carta.", "como": "barreira"},
  {"id": "ilha", "nome": "Ilha Flutuante", "tipo": "campo", "icone": "🏝️", "cor": ["#f0faff", "#4a7ab0"], "texto": "Seus monstros ganham 300 de ATK e os do oponente perdem 100 de ATK.", "como": "campo", "ca": 300, "co": 100}
 ];
+/* ---------- Fusões: 1 magia "Fusão" por deck (recompensa do Normal) e 3 monstros de fusão por deck ---------- */
+const HABS={
+ duploAtaque:'Ataca 2 vezes por turno.',
+ escudo:'Uma vez por duelo, não é destruído em batalha.',
+ auraAtk:'Seus outros monstros ganham 300 de ATK.',
+ vampiro:'Quando destrói um monstro em batalha, você recupera 300 PV.',
+ direto:'Pode atacar diretamente, mesmo se o oponente tiver monstros.',
+ limpaTras:'Ao entrar, destrói todas as cartas viradas da fileira de trás do oponente.',
+ queima:'Quando destrói um monstro em batalha, causa 400 de dano ao oponente.',
+ revive:'Ao entrar, traz de volta do seu cemitério o monstro mais forte de até 4 estrelas, em defesa.',
+ destroiFraco:'Ao entrar, destrói o monstro do oponente com menos ATK.',
+ auraFrio:'Os monstros do oponente perdem 300 de ATK.',
+ congela:'Ao entrar, coloca todos os monstros do oponente em defesa.',
+ devolve:'Ao entrar, devolve para a mão do oponente o monstro dele com mais ATK.',
+ perfura:'Ao atacar um monstro em defesa, causa a diferença como dano.',
+ cresce:'Ganha 200 de ATK para sempre no começo de cada turno seu.',
+ entradaDano:'Ao entrar, causa 500 de dano ao oponente.',
+ roubaPV:'Ao entrar, tira 400 PV do oponente e você recupera 400 PV.',
+ regenera:'No começo de cada turno seu, você recupera 200 PV.',
+ cemiterio:'Ganha 100 de ATK para cada monstro no seu cemitério (até 1500).',
+ imuneArm:'As armadilhas do oponente não funcionam contra ele.',
+ intimida:'Quando ataca, o monstro atacado perde 500 de ATK e DEF durante a batalha.',
+ compra:'Ao entrar, você compra 2 cartas.'
+};
+const FUSOES_INFO={
+ base:{nome:'Fusão da Floresta',icone:'🌳',cor:['#7fd36a','#1d4a1a']},
+ sombras:{nome:'Fusão das Sombras',icone:'🌙',cor:['#8a7ad8','#160f3a']},
+ areias:{nome:'Fusão das Areias',icone:'☀️',cor:['#f0c060','#5a3a10']},
+ gelo:{nome:'Fusão do Gelo',icone:'❄️',cor:['#bfeaff','#1c3c5a']},
+ fogo:{nome:'Fusão do Vulcão',icone:'🔥',cor:['#ffa040','#5a1208']},
+ planta:{nome:'Fusão da Fumaça Verde',icone:'🌿',cor:['#9af07a','#1a4a20']},
+ ar:{nome:'Fusão dos Céus',icone:'🪶',cor:['#dff0ff','#2a4a6a']}
+};
+const FUSOES=[
+ ['base','loboTrovao','Lobo Trovão',6,2200,1500,'🐺',['lobo','corvo'],'duploAtaque'],
+ ['base','guardiaoEsp','Guardião Espadachim',7,2400,2400,'🛡️',['guarda','espada'],'escudo'],
+ ['base','rainhaBosque','Rainha do Bosque',8,2700,2600,'🧚',['fada','borboleta','golem'],'auraAtk'],
+ ['sombras','gatoVampiro','Gato Vampiro',6,2100,1300,'🐈‍⬛',['gato','morcego'],'vampiro'],
+ ['sombras','ninjaTubarao','Ninja Tubarão',7,2500,1500,'🦈',['ninja','tubarao'],'direto'],
+ ['sombras','gargulaEclipse','Gárgula do Eclipse',8,2800,2600,'🗿',['gargula','lobisomem'],'limpaTras'],
+ ['areias','escorpiaoReal','Escorpião Real',6,2200,1400,'🦂',['escorpiao','naja'],'queima'],
+ ['areias','faraoChacal','Faraó Chacal',7,2400,2300,'🐕',['chacal','mumia'],'revive'],
+ ['areias','esfingeAlada','Esfinge Solar Alada',8,2900,2500,'🦅',['esfinge','falcao'],'destroiFraco'],
+ ['gelo','loboNevasca','Lobo da Nevasca',6,2100,1500,'🐺',['lobo','raposaNeve'],'auraFrio'],
+ ['gelo','mamuteBlindado','Mamute Blindado',8,2800,3000,'🦣',['mamute','golemGelo'],'congela'],
+ ['gelo','patinadoraCoruja','Patinadora da Aurora',6,2300,1400,'⛸️',['patinadora','coruja'],'devolve'],
+ ['fogo','caoInfernal','Cão Infernal',6,2200,1300,'🐕',['caoLava','raposa'],'perfura'],
+ ['fogo','golemFerreiro','Golem Ferreiro',7,2300,2600,'⚒️',['ferreiro','golemMagma'],'cresce'],
+ ['fogo','fenixDancarina','Fênix Dançarina',9,3100,2400,'🔥',['dancarina','fenix'],'entradaDano'],
+ ['planta','lagartaFumacenta','Lagarta Fumacenta',5,1800,2000,'🐛',['lagarta','cogumelo'],'roubaPV'],
+ ['planta','preguicaZen','Preguiça Zen',6,2000,2400,'🦥',['preguica','sapo'],'regenera'],
+ ['planta','xamaDriade','Xamã da Dríade',8,2800,2500,'🌿',['xama','driade'],'cemiterio'],
+ ['ar','falcaoHarpia','Falcão Harpia',6,2200,1400,'🦅',['falcaoP','harpia'],'imuneArm'],
+ ['ar','mongeCiclone','Monge do Ciclone',7,2500,2000,'🌪️',['monge','ciclone'],'intimida'],
+ ['ar','pegasoTrovao','Pégaso Trovão',8,2800,2200,'🦄',['pegaso','pardal','brisa'],'compra']
+];
+const idFusao=d=>'fusao_'+d;
+for(const [d,info] of Object.entries(FUSOES_INFO))DB.push({id:idFusao(d),nome:info.nome,tipo:'magia',como:'fusao',tema:d,icone:info.icone,cor:info.cor,texto:'Use os monstros pedidos (da mão ou do campo) para invocar um monstro de fusão deste deck das Cartas Especiais.'});
+for(const [d,id,nome,est,atk,def,icone,mat,hab] of FUSOES){const nm=mat.map(m=>DB.find(c=>c.id===m).nome);DB.push({id,nome,tipo:'monstro',fusao:true,tema:d,estrelas:est,atk,def,icone,cor:FUSOES_INFO[d].cor,mat,hab,texto:`Fusão: ${nm.join(' + ')}. ${HABS[hab]}`})}
 const DBI=Object.fromEntries(DB.map(c=>[c.id,c]));
 const DECK=[['rato',2],['fada',2],['borboleta',1],['lobo',2],['corvo',2],['javali',1],['guarda',2],['espada',2],['arqueira',1],['golem',1],['serpente',1],['urso',1],['cavaleiro',1],['fenix',1],['kraken',1],['dragao',1],['tita',1],['pocao',2],['balsamo',1],['chama',2],['pergaminho',1],['raio',1],['bencao',1],['vendaval',1],['espelho',1],['nevoa',2],['raizes',1],['espinhos',1],['floresta',2],['templo',1]];
 const DECKS={
@@ -1057,7 +1128,7 @@ const CAPITULOS=[
 ];
 const DIFS={
  facil:{nome:'Fácil',desc:'O chefe começa com 3000 PV e 4 cartas na mão.',premio:c=>c.tutorial?'Conclui o tutorial e abre o próximo capítulo':`Libera o deck ${DECKS[c.deck].nome}`},
- normal:{nome:'Normal',desc:'Duelo justo: os dois com 4000 PV e 5 cartas.',premio:()=>'Uma carta extra (chega numa próxima versão)'},
+ normal:{nome:'Normal',desc:'Duelo justo: os dois com 4000 PV e 5 cartas. O chefe usa a carta Fusão.',premio:c=>`A carta ${FUSOES_INFO[c.deck].nome}: entra no seu deck ${DECKS[c.deck].nome} e libera 3 monstros de fusão`},
  dificil:{nome:'Difícil',desc:'O chefe tem 8000 PV, 6 cartas, invoca 2 monstros por turno e enxerga as suas cartas viradas.',premio:c=>`O personagem ${c.nome}`}
 };
 const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||''}}catch(e){return{v:{},pers:''}}};
@@ -1070,15 +1141,17 @@ const capLivre=i=>i===0||venceuCap(CAPITULOS[i-1].deck);
 const deckLivre=d=>d==='base'||d==='proprio'||venceuCap(d);
 const DECKS_HIST=CAPITULOS.map(c=>c.deck);
 // uma carta pode ir no deck próprio se estiver num deck já liberado (ou em nenhum deck bloqueado)
-function cartaLivre(id){let bloq=false;for(const d of DECKS_HIST){if(DECKS[d].cartas.some(([x])=>x===id)){if(deckLivre(d))return true;bloq=true}}return!bloq}
+function cartaLivre(id){if(DBI[id]?.fusao)return false;if(DBI[id]?.como==='fusao')return!!HIST.v[DBI[id].tema]?.normal;let bloq=false;for(const d of DECKS_HIST){if(DECKS[d].cartas.some(([x])=>x===id)){if(deckLivre(d))return true;bloq=true}}return!bloq}
 const chefeDe=d=>CAPITULOS.find(c=>c.deck===d);
 // no online o deck próprio viaja dentro da sala como texto: "p:rato*2,lobo*1,..."
 const codificarDeck=l=>'p:'+l.map(([id,n])=>id+'*'+n).join(',');
 const lerDeck=t=>limparLista(String(t).slice(2).split(',').map(x=>x.split('*')));
-const deckRede=()=>DECK_ESCOLHIDO==='proprio'&&proprioOk()?codificarDeck(DECK_PROPRIO):DECK_ESCOLHIDO==='proprio'?'base':DECK_ESCOLHIDO;
-const nomeDeck=id=>String(id||'').startsWith('p:')?'Deck próprio':(DECKS[id]||DECKS.base).nome;
+const deckRede=()=>DECK_ESCOLHIDO==='proprio'&&proprioOk()?codificarDeck(DECK_PROPRIO):deckComFusao(DECK_ESCOLHIDO==='proprio'?'base':DECK_ESCOLHIDO);
+const nomeDeck=id=>String(id||'').startsWith('p:')?'Deck próprio':(DECKS[String(id||'').replace(/\+f$/,'')]||DECKS.base).nome;
 let DECK_ESCOLHIDO='base';try{const d=localStorage.getItem('duelo-deck');if(DECKS[d]&&deckLivre(d))DECK_ESCOLHIDO=d}catch(e){}
-const listaDeck=id=>{if(String(id||'').startsWith('p:')){const l=lerDeck(id);if(contaDeck(l)===TAM_DECK)return l}if(id==='proprio'&&proprioOk())return DECK_PROPRIO;return(DECKS[id]&&id!=='proprio'?DECKS[id]:DECKS.base).cartas};
+const listaDeck0=id=>{if(String(id||'').startsWith('p:')){const l=lerDeck(id);if(contaDeck(l)===TAM_DECK)return l}if(id==='proprio'&&proprioOk())return DECK_PROPRIO;return(DECKS[id]&&id!=='proprio'?DECKS[id]:DECKS.base).cartas};
+const listaDeck=id=>{id=String(id||'');const f=id.endsWith('+f');if(f)id=id.slice(0,-2);const L=listaDeck0(id);return f&&FUSOES_INFO[id]&&!id.startsWith('p:')&&DECKS[id]?comFusao(L,id):L};
+const deckComFusao=d=>FUSOES_INFO[d]&&HIST.v[d]?.normal?d+'+f':d;
 const OCULTO=1500; // a IA não sabe o que há num monstro virado; ela estima esse valor
 const ROT={magia:'◆ MAGIA ◆',armadilha:'◆ ARMADILHA ◆',campo:'◆ CAMPO ◆'};
 
@@ -1467,7 +1540,7 @@ let uid=0,S;
 let rand=Math.random; // no online vira um sorteio com semente, igual nas duas telas
 const embaralhar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const novoDeck=(lista=DECK)=>embaralhar(lista.flatMap(([id,n])=>Array.from({length:n},()=>({...DBI[id],uid:++uid}))));
-const novoJog=(nome,ia,deckId='base')=>({nome,ia,deckId,pv:CONFIG.pv,deck:novoDeck(listaDeck(deckId)),mao:[],monstros:Array(5).fill(null),tras:Array(5).fill(null),cemiterio:[]});
+const novoJog=(nome,ia,deckId='base')=>({nome,ia,deckId,pv:CONFIG.pv,deck:novoDeck(listaDeck(deckId)),extra:novoExtra(listaDeck(deckId)),mao:[],monstros:Array(5).fill(null),tras:Array(5).fill(null),cemiterio:[]});
 
 function log(t){if(S?.online?.esp)t=t.replace(/^Você\b/,S.p[0].nome).replace(/^(O oponente|Oponente)\b/,S.p[1].nome);S.log.unshift(t);if(S.log.length>80)S.log.pop()}
 const temCampo=pi=>S.p[pi].tras.some(t=>t&&t.carta.tipo==='campo'&&!t.virada);
@@ -1475,7 +1548,7 @@ const ef=c=>c?(c.como||c.id):'';
 const campoCarta=pi=>S.p[pi].tras.find(t=>t&&t.carta.tipo==='campo'&&!t.virada)?.carta;
 const campoAtivo=pi=>ef(campoCarta(pi));
 const campoV=(pi,k)=>{const c=campoCarta(pi);return c&&c.como==='campo'?(c[k]||0):0};
-const atkDe=(pi,m)=>Math.max(0,m.carta.atk+(m.bonus||0)+(m.bonusTurno||0)+(campoAtivo(pi)==='floresta'?CONFIG.bonusCampo:0)+(campoAtivo(pi)==='pantano'?200:0)+(campoAtivo(pi)==='deserto'?300:0)-(campoAtivo(1-pi)==='cidadela'?200:0)+campoV(pi,'ca')-campoV(1-pi,'co'));
+const atkDe=(pi,m)=>Math.max(0,m.carta.atk+(m.bonus||0)+(m.bonusTurno||0)+(campoAtivo(pi)==='floresta'?CONFIG.bonusCampo:0)+(campoAtivo(pi)==='pantano'?200:0)+(campoAtivo(pi)==='deserto'?300:0)-(campoAtivo(1-pi)==='cidadela'?200:0)+campoV(pi,'ca')-campoV(1-pi,'co')+bonusHab(pi,m));
 const defDe=(pi,m)=>Math.max(0,m.carta.def+(campoAtivo(pi)==='templo'?CONFIG.bonusCampo:0)+(campoAtivo(pi)==='pantano'?200:0)+(campoAtivo(pi)==='piramide'?400:0)-(campoAtivo(1-pi)==='deserto'?100:0)+campoV(pi,'cd'));
 // alvos válidos de magias com restrição
 const alvoOk=(pi,id,m)=>!!m&&(id==='lanca'?atkDe(1-pi,m)<=1500:id==='miragem'?m.pos==='atk':true);
@@ -1483,7 +1556,7 @@ const reqSac=c=>c.estrelas<=4?0:c.estrelas<=7?1:2;
 const slotLivre=arr=>arr.findIndex(x=>!x);
 const minhaVez=()=>S.vez===0&&!S.fim&&!S.ocupado&&!S.online?.esp;
 
-function acharCarta(u){for(const P of S.p){for(const c of P.mao)if(c.uid===u)return c;for(const x of [...P.monstros,...P.tras])if(x&&x.carta.uid===u)return x.carta;for(const c of P.cemiterio)if(c.uid===u)return c}return null}
+function acharCarta(u){for(const P of S.p){for(const c of P.mao)if(c.uid===u)return c;for(const c of P.extra||[])if(c.uid===u)return c;for(const x of [...P.monstros,...P.tras])if(x&&x.carta.uid===u)return x.carta;for(const c of P.cemiterio)if(c.uid===u)return c}return null}
 
 function podeInvocar(pi,c){
  if(S.invocacoes>=(S.p[pi].invMax||CONFIG.invocacoesPorTurno))return{ok:false,motivo:'Você já invocou um monstro neste turno.'};
@@ -1508,6 +1581,7 @@ function podeAtivar(pi,c,doCampo){
  if(c.alvo==='proprio'&&!S.p[pi].monstros.some(Boolean))return{ok:false,motivo:'Você não tem monstros em campo.'};
  if(ef(c)==='vendaval'&&!S.p[1-pi].tras.some(t=>t&&t.virada))return{ok:false,motivo:'O oponente não tem cartas viradas atrás.'};
  if(ef(c)==='terremoto'&&!S.p[1-pi].monstros.some(m=>m&&m.pos==='def'))return{ok:false,motivo:'O oponente não tem monstros em defesa.'};
+ if(ef(c)==='fusao'&&!opcoesFusao(pi,c).length)return{ok:false,motivo:'Faltam os monstros pedidos (na mão ou no campo).'};
  return{ok:true};
 }
 function podeAtacar(pi,s){
@@ -1565,6 +1639,7 @@ async function ativarMagia(pi,u,alvo,origem=null){
  else if(ef(c)==='miragem'){const m=S.p[1-pi].monstros[alvo];if(alvoOk(pi,'miragem',m)){m.pos='def';m.mudou=true;log(`${m.virado?'O monstro':m.carta.nome} foi para a defesa.`)}}
  else if(ef(c)==='bencaoSol'){P.monstros[alvo].bonus=(P.monstros[alvo].bonus||0)+400;log(`${P.monstros[alvo].carta.nome} ganhou 400 de ATK para sempre.`)}
  else if(ef(c)==='bencao'){P.monstros[alvo].bonusTurno=(P.monstros[alvo].bonusTurno||0)+500;log(`${P.monstros[alvo].carta.nome} ganhou 500 de ATK até o fim do turno.`)}
+ else if(ef(c)==='fusao')fundir(pi,c,alvo);
  else if(ef(c)==='dano')dano(1-pi,c.v);
  else if(ef(c)==='cura')cura(pi,Math.min(500,c.v));
  else if(ef(c)==='buffTurno'){P.monstros[alvo].bonusTurno=(P.monstros[alvo].bonusTurno||0)+c.v;log(`${P.monstros[alvo].carta.nome} ganhou ${c.v} de ATK até o fim do turno.`)}
@@ -1583,6 +1658,94 @@ function ativarCampo(pi,u,origem=null){
 function revelar(pi,s){const m=S.p[pi].monstros[s];m.virado=false;S.fx.add(m.carta.uid);log(`${quem(pi)} revelou ${m.carta.nome} (${m.carta.estrelas}★).`)}
 function mudarPos(pi,s){const m=S.p[pi].monstros[s];if(m.virado){m.virado=false;S.fx.add(m.carta.uid)}m.pos=m.pos==='atk'?'def':'atk';m.mudou=true;log(`${quem(pi)} mudou ${m.carta.nome} para ${m.pos==='atk'?'ataque':'defesa'}.`)}
 const quem=pi=>S?.online?.esp?S.p[pi].nome:(pi===0?'Você':'Oponente');
+/* ---------- fusões e habilidades especiais ---------- */
+const habDe=m=>m&&!m.virado?m.carta.hab||null:null;
+const temHab=(pi,h)=>S.p[pi].monstros.some(m=>habDe(m)===h);
+function bonusHab(pi,m){
+ let b=0;
+ if(habDe(m)!=='auraAtk'&&S.p[pi].monstros.some(x=>x&&x!==m&&habDe(x)==='auraAtk'))b+=300;
+ if(temHab(1-pi,'auraFrio'))b-=300;
+ if(habDe(m)==='cemiterio')b+=Math.min(1500,100*S.p[pi].cemiterio.filter(c=>c.tipo==='monstro').length);
+ return b;
+}
+function novoExtra(lista){
+ const temas=[...new Set(lista.map(([id])=>DBI[id]).filter(c=>c&&c.como==='fusao').map(c=>c.tema))];
+ return FUSOES.filter(f=>temas.includes(f[0])).map(f=>({...DBI[f[1]],uid:++uid}));
+}
+// troca 2 cartas do deck pronto por 2 cópias da Fusão dele (o deck continua com 40)
+function comFusao(L,d){
+ L=L.map(x=>[...x]);let n=0;
+ for(const x of L){if(n<2&&x[1]>=2&&DBI[x[0]].tipo!=='monstro'){x[1]--;n++}}
+ for(let i=L.length-1;i>=0&&n<2;i--){if(L[i][1]>=2){L[i][1]--;n++}}
+ L.push([idFusao(d),2]);return L.filter(x=>x[1]>0);
+}
+// quais cartas pagam cada material: primeiro a mão, depois o campo
+function materiaisFusao(pi,f,excluirUid){
+ const P=S.p[pi],usados=new Set(),r=[];
+ for(const id of f.mat){
+  const h=P.mao.find(c=>c.id===id&&c.uid!==excluirUid&&!usados.has(c.uid));
+  if(h){usados.add(h.uid);r.push({z:'mao',uid:h.uid});continue}
+  const s=P.monstros.findIndex(m=>m&&m.carta.id===id&&!usados.has(m.carta.uid));
+  if(s>=0){usados.add(P.monstros[s].carta.uid);r.push({z:'m',s});continue}
+  return null;
+ }
+ return P.monstros.filter(x=>!x).length+r.filter(x=>x.z==='m').length>0?r:null;
+}
+const opcoesFusao=(pi,c)=>(S.p[pi].extra||[]).filter(f=>f.tema===c.tema&&materiaisFusao(pi,f,c.uid));
+const melhorFusao=(pi,c)=>opcoesFusao(pi,c).reduce((a,b)=>!a||b.atk>a.atk?b:a,null);
+function fundir(pi,c,fu){
+ const P=S.p[pi],ops=opcoesFusao(pi,c);
+ if(!ops.length){log('A fusão falhou: faltam monstros.');return}
+ const f=ops.find(x=>x.uid===fu)||melhorFusao(pi,c);
+ const nomes=[];
+ for(const x of materiaisFusao(pi,f,c.uid)){
+  if(x.z==='mao'){const k=tirarDaMao(pi,x.uid);P.cemiterio.push(k);nomes.push(k.nome)}
+  else{const m=P.monstros[x.s];P.cemiterio.push(m.carta);P.monstros[x.s]=null;nomes.push(m.carta.nome)}
+ }
+ P.extra.splice(P.extra.indexOf(f),1);
+ const s=slotLivre(P.monstros);
+ P.monstros[s]={carta:f,pos:'atk',virado:false,atacou:false,mudou:true,bonus:0};S.fx.add(f.uid);
+ log(`${quem(pi)} fundiu ${nomes.join(' + ')} e invocou ${f.nome} (${f.estrelas}★)!`);
+ aoEntrar(pi,s);
+}
+function aoEntrar(pi,s){
+ const P=S.p[pi],E=S.p[1-pi],m=P.monstros[s],h=habDe(m),n=m?.carta.nome;
+ if(!h)return;
+ const maisForte=()=>{let b=-1,v=-1;E.monstros.forEach((x,i)=>{if(x&&x.carta.atk>v){v=x.carta.atk;b=i}});return b};
+ if(h==='limpaTras'){let k=0;E.tras.forEach((t,i)=>{if(t&&t.virada){E.cemiterio.push(t.carta);E.tras[i]=null;k++}});log(k?`${n} destruiu ${k} carta${k>1?'s':''} virada${k>1?'s':''} do outro lado.`:`${n} não achou cartas viradas para destruir.`)}
+ else if(h==='revive'){const c=P.cemiterio.filter(c=>c.tipo==='monstro'&&!c.fusao&&c.estrelas<=4).sort((a,b)=>b.atk-a.atk)[0];const l=slotLivre(P.monstros);
+  if(c&&l>=0){P.cemiterio.splice(P.cemiterio.indexOf(c),1);P.monstros[l]={carta:c,pos:'def',virado:false,atacou:false,mudou:true,bonus:0};S.fx.add(c.uid);log(`${n} trouxe ${c.nome} de volta do cemitério.`)}else log(`${n} não achou monstro para trazer de volta.`)}
+ else if(h==='destroiFraco'){let b=-1,v=1e9;E.monstros.forEach((x,i)=>{if(x&&x.carta.atk<v){v=x.carta.atk;b=i}});if(b>=0){log(`${n} ataca ao entrar!`);destruir(1-pi,b)}}
+ else if(h==='congela'){let k=0;E.monstros.forEach(x=>{if(x&&x.pos==='atk'){x.pos='def';k++}});log(k?`${n} congelou os monstros do outro lado: todos foram para a defesa.`:`${n} chegou, mas não havia monstros em ataque.`)}
+ else if(h==='devolve'){const b=maisForte();if(b>=0){const x=E.monstros[b];E.monstros[b]=null;(x.carta.fusao?E.extra:E.mao).push(x.carta);log(`${n} devolveu ${x.virado?'um monstro virado':x.carta.nome} para ${x.carta.fusao?'as Cartas Especiais':'a mão'}.`)}}
+ else if(h==='entradaDano'){log(`${n} explode em chamas ao entrar!`);dano(1-pi,500)}
+ else if(h==='roubaPV'){log(`${n} solta uma fumaça que rouba 400 PV.`);dano(1-pi,400);cura(pi,400)}
+ else if(h==='compra'){comprar(pi);comprar(pi);log(`${n} trouxe 2 cartas para ${pi===0?'você':'o oponente'}.`)}
+}
+function morreBatalha(pi,s){const m=S.p[pi].monstros[s];if(!m)return false;if(habDe(m)==='escudo'&&!m.escudoUsado){m.escudoUsado=true;log(`${m.carta.nome} usou o escudo e não foi destruído.`);return false}destruir(pi,s);return true}
+function venceuBatalha(pi,s){const m=S.p[pi].monstros[s],h=habDe(m);if(h==='vampiro'){cura(pi,300);log(`${m.carta.nome} sugou 300 PV.`)}if(h==='queima'){log(`${m.carta.nome} envenena o oponente.`);dano(1-pi,400)}}
+function inicioTurnoHab(pi){
+ const P=S.p[pi];
+ for(const m of P.monstros){if(!m)continue;m.ataques=0;if(habDe(m)==='cresce'){m.bonus=(m.bonus||0)+200;log(`${m.carta.nome} ficou mais forte: +200 de ATK.`)}}
+ if(temHab(pi,'regenera')){cura(pi,200);log(`${quem(pi)} recuperou 200 PV com a Preguiça Zen.`)}
+}
+async function escolherFusao(c,cancelar=true){
+ const ops=opcoesFusao(0,c);if(ops.length<=1)return ops[0]?.uid??null;
+ $('fusTit').textContent=c.nome;$('fusTxt').textContent='Escolha qual monstro de fusão vai invocar.';
+ $('fusOps').innerHTML=ops.map(f=>`<button class="arm-op fus-op" data-fus="${f.uid}">${cartaHTML({...f,uid:-1})}<small>${esc(f.texto)}</small></button>`).join('');
+ $('fusFechar').hidden=!cancelar;$('ovFusao').hidden=false;
+ const u=await new Promise(r=>{$('fusOps').onclick=e=>{const b=e.target.closest('[data-fus]');if(b)r(+b.dataset.fus)};$('fusFechar').onclick=()=>r(null)});
+ $('ovFusao').hidden=true;return u;
+}
+function verExtra(pi){
+ const X=S.p[pi].extra||[];
+ $('fusTit').textContent=pi===0?'Suas Cartas Especiais':'Cartas Especiais do oponente';
+ $('fusTxt').textContent=X.length?'Monstros de fusão. Eles entram em campo com a carta Fusão do deck, usando os monstros pedidos da mão ou do campo.':'Nenhum monstro de fusão aqui. Vença os chefes do Modo História no Normal para ganhar as cartas Fusão.';
+ $('fusOps').innerHTML=X.map(f=>`<div class="arm-op fus-op">${cartaHTML(f)}<small>${esc(f.texto)}</small></div>`).join('');
+ $('fusOps').onclick=null;$('fusFechar').hidden=false;$('fusFechar').onclick=()=>{$('ovFusao').hidden=true};$('ovFusao').hidden=false;
+}
+const listaFusoesHTML=d=>`<div class="desc fus-lista"><b>Fusões possíveis</b>${FUSOES.filter(f=>f[0]===d).map(f=>{const c=DBI[f[1]];return`<p><b>${esc(c.nome)}</b> (${c.estrelas}★ ${c.atk}/${c.def}): ${esc(c.texto)}</p>`}).join('')}</div>`;
+
 
 /* ---------- várias armadilhas: quem defende escolhe qual ativa ---------- */
 const PRIO_ARM=['contra','espelho','areia','raizes','teia','ferrao','espinhos','tumba','barreira','nevoa'];
@@ -1607,10 +1770,11 @@ async function escolherArmadilha(d,atacante){
 }
 async function atacar(pi,s,alvo){
  const A=S.p[pi],D=S.p[1-pi],m=A.monstros[s];
- m.atacou=true;S.ocupado=true;S.modo=null;S.sel=null;
+ m.atacou=true;m.ataques=(m.ataques||0)+1;if(habDe(m)==='duploAtaque'&&m.ataques<2)m.atacou=false;S.ocupado=true;S.modo=null;S.sel=null;
  log(alvo==null?`${m.carta.nome} ataca diretamente!`:`${m.carta.nome} ataca ${D.monstros[alvo].virado?'um monstro virado':D.monstros[alvo].carta.nome}!`);
  S.ataque={pi,s,alvo};render();await sleep(pi===1?1300:700);await animarAtaque(pi,s,alvo);S.ataque=null;render();
- const ti=await escolherArmadilha(1-pi,m);
+ const imune=habDe(m)==='imuneArm';if(imune&&D.tras.some(t=>t&&t.carta.tipo==='armadilha'))log(`${m.carta.nome} ignora as armadilhas.`);
+ const ti=imune?-1:await escolherArmadilha(1-pi,m);
  if(ti>=0){
   const t=D.tras[ti];t.virada=false;S.fx.add(t.carta.uid);log(`Armadilha! ${t.carta.nome} foi ativada.`);render();await sleep(800);
   D.tras[ti]=null;D.cemiterio.push(t.carta);
@@ -1621,7 +1785,7 @@ async function atacar(pi,s,alvo){
    else if(ef(t.carta)==='raizes'){m.pos='def';m.mudou=true;log(`O ataque foi anulado e ${m.carta.nome} foi preso em defesa.`)}
    else if(ef(t.carta)==='teia'){m.bonus=(m.bonus||0)-300;log(`O ataque foi anulado e ${m.carta.nome} perdeu 300 de ATK para sempre.`)}
    else if(ef(t.carta)==='barreira'){comprar(1-pi);log('O ataque foi anulado e quem armou a barreira comprou 1 carta.')}
-   else if(ef(t.carta)==='areia'){A.monstros[s]=null;A.mao.push(m.carta);log(`O ataque foi anulado e ${m.carta.nome} voltou para a mão.`)}
+   else if(ef(t.carta)==='areia'){A.monstros[s]=null;(m.carta.fusao?A.extra:A.mao).push(m.carta);log(`O ataque foi anulado e ${m.carta.nome} voltou para a mão.`)}
    else if(ef(t.carta)==='tumba'){cura(1-pi,300);log('O ataque foi anulado e o selo recuperou 300 PV.')}
    else if(ef(t.carta)==='contra'){destruir(pi,s);dano(pi,300);if(S.fim){S.ocupado=false;render();return}}
    else log('O ataque foi anulado.');
@@ -1633,9 +1797,10 @@ async function atacar(pi,s,alvo){
  const a=atkDe(pi,m);
  if(alvo==null)dano(1-pi,a);
  else{
-  const d=D.monstros[alvo];
-  if(d.pos==='atk'){const b=atkDe(1-pi,d);if(a>b){destruir(1-pi,alvo);dano(1-pi,a-b)}else if(a<b){destruir(pi,s);dano(pi,b-a)}else{destruir(1-pi,alvo);destruir(pi,s)}}
-  else{const b=defDe(1-pi,d);if(a>b)destruir(1-pi,alvo);else if(a<b){log(`A defesa de ${d.carta.nome} resistiu.`);dano(pi,b-a)}else log('Empate: nada acontece.')}
+  const d=D.monstros[alvo],pen=habDe(m)==='intimida'?500:0;
+  if(pen)log(`${m.carta.nome} intimida ${d.carta.nome}: -500 de ATK e DEF nesta batalha.`);
+  if(d.pos==='atk'){const b=Math.max(0,atkDe(1-pi,d)-pen);if(a>b){if(morreBatalha(1-pi,alvo))venceuBatalha(pi,s);dano(1-pi,a-b)}else if(a<b){morreBatalha(pi,s);dano(pi,b-a)}else{const k=morreBatalha(1-pi,alvo);morreBatalha(pi,s);if(k)venceuBatalha(pi,s)}}
+  else{const b=Math.max(0,defDe(1-pi,d)-pen);if(a>b){if(morreBatalha(1-pi,alvo))venceuBatalha(pi,s);if(habDe(m)==='perfura'){log(`${m.carta.nome} perfurou a defesa.`);dano(1-pi,a-b)}}else if(a<b){log(`A defesa de ${d.carta.nome} resistiu.`);dano(pi,b-a)}else log('Empate: nada acontece.')}
  }
  S.ocupado=false;render();
 }
@@ -1648,6 +1813,7 @@ function iniciarTurno(pi){
  for(const P of S.p)for(const m of P.monstros)if(m)m.bonusTurno=0;
  for(const m of S.p[pi].monstros)if(m){m.atacou=false;m.mudou=false}
  log(`— Turno ${S.turno}: ${S.online?.esp?'vez de '+S.p[pi].nome:pi===0?'sua vez':'vez do oponente'} —`);
+ inicioTurnoHab(pi);
  render();
  if(S.p[pi].ia)turnoIA();
 }
@@ -1674,6 +1840,7 @@ async function turnoIA(){
   if(ef(c)==='lanca'||ef(c)==='miragem')alvo=maior(E.monstros.map(m=>alvoOk(1,ef(c),m)?m:null),0);
   if(ef(c)==='buffTurno'||ef(c)==='buffSempre')alvo=maior(P.monstros,1);
   if(ef(c)==='debuffTurno')alvo=maior(E.monstros,0);
+  if(ef(c)==='fusao')alvo=melhorFusao(1,c)?.uid??null;
   await ativarMagia(1,c.uid,alvo,origem>=0?origem:null);S.ocupado=true;if(!await passo(450))return;
  }
  // invocação
@@ -1707,7 +1874,7 @@ async function turnoIA(){
   for(const s of [0,1,2,3,4].sort((x,y)=>(P.monstros[y]?atkDe(1,P.monstros[y]):0)-(P.monstros[x]?atkDe(1,P.monstros[x]):0))){
    const m=P.monstros[s];if(!m||!podeAtacar(1,s).ok)continue;
    const a=atkDe(1,m);let alvo=-1,valor=-1;
-   const tem=E.monstros.some(Boolean);
+   const tem=E.monstros.some(Boolean)&&habDe(m)!=='direto';
    if(tem){E.monstros.forEach((d,i)=>{if(!d)return;const b=d.virado&&!P.veOculto?(d.pos==='atk'?atkDe(0,d):OCULTO):d.pos==='atk'?atkDe(0,d):defDe(0,d);const v=d.pos==='atk'&&!d.virado?b+1000:b;if(a>b&&v>valor){valor=v;alvo=i}});if(alvo<0)continue}
    await atacar(1,s,tem?alvo:null);S.ocupado=true;if(!await passo(500))return;
   }
@@ -1728,7 +1895,7 @@ const tamTxt=t=>{const n=(t||'').length;return n<=36?6.4:n<=52?5.9:n<=66?5.4:n<=
 function cartaHTML(c,cls='',atk,def){
  const t=c.tipo,ent=S?.fx.has(c.uid)?' enter':'';
  const stats=t==='monstro'?`<div class="c-stats"><b class="atk ${atk!=null&&atk>c.atk?'up':''}"><small>ATK</small>${atk??c.atk}</b><b class="def ${def!=null&&def>c.def?'up':''}"><small>DEF</small>${def??c.def}</b></div>`:`<div class="c-txt" style="--f:${tamTxt(c.texto)}">${c.texto}</div>`;
- return `<div class="card t-${t} ${cls}${ent}" data-card="${c.uid}"><div class="c-nome"${c.nome.length>15?` style="font-size:calc(var(--u)*${c.nome.length>19?5.4:6.2});letter-spacing:-.02em"`:''}>${c.nome}</div><div class="c-est${t==='monstro'?'':' tipo'}">${t==='monstro'?'★'.repeat(c.estrelas):ROT[t]}</div>${(ARTES_IMG[c.id]||ARTES[c.id])?`<div class="c-arte ilustrada" style="background-image:${urlArte(c.id)}"></div>`:`<div class="c-arte" style="--a:${c.cor[0]};--b:${c.cor[1]}"><span>${c.icone}</span></div>`}${stats}</div>`;
+ return `<div class="card t-${t}${c.fusao?' fusao':''} ${cls}${ent}" data-card="${c.uid}"><div class="c-nome"${c.nome.length>15?` style="font-size:calc(var(--u)*${c.nome.length>19?5.4:6.2});letter-spacing:-.02em"`:''}>${c.nome}</div><div class="c-est${t==='monstro'?'':' tipo'}">${t==='monstro'?'★'.repeat(c.estrelas):ROT[t]}</div>${(ARTES_IMG[c.id]||ARTES[c.id])?`<div class="c-arte ilustrada" style="background-image:${urlArte(c.id)}"></div>`:`<div class="c-arte" style="--a:${c.cor[0]};--b:${c.cor[1]}"><span>${c.icone}</span></div>`}${stats}</div>`;
 }
 const figuraHTML=(c,z)=>{const u=urlArte(c.id);const n=S.fx.has(c.uid)?' nova':'';return u?`<div class="figura z-${z}${n}" style="background-image:${u}"></div>`:`<div class="figura emoji z-${z}${n}">${c.icone}</div>`};
 const costas=(cls='')=>`<div class="card back ${cls}"></div>`;
@@ -1785,8 +1952,8 @@ function render(){if(CAM.pendente&&$('mesa').offsetHeight){CAM.pendente=false;ap
  }
  h+=pilhaHTML(1,'deck','grid-column:1;grid-row:1')+pilhaHTML(1,'cem','grid-column:1;grid-row:2');
  h+=pilhaHTML(0,'cem','grid-column:7;grid-row:4')+pilhaHTML(0,'deck','grid-column:7;grid-row:5');
- h+=`<div class="especial" style="grid-column:7;grid-row:1/3">Cartas Especiais<span>em breve</span></div>`;
- h+=`<div class="especial" style="grid-column:1;grid-row:4/6">Cartas Especiais<span>em breve</span></div>`;
+ const esp=(pi,pos)=>{const n=(S.p[pi].extra||[]).length;return`<div class="especial${n?' tem':''}" data-esp="${pi}" style="${pos}">Cartas Especiais<span>${n?n+(n>1?' fusões':' fusão'):'vazio'}</span></div>`};
+ h+=esp(1,'grid-column:7;grid-row:1/3')+esp(0,'grid-column:1;grid-row:4/6');
  h+=`<div class="mid">${textoMeio()}</div>`;
  $('board').innerHTML=h;
  $('hand1').innerHTML=S.online?.esp?S.p[1].mao.map(c=>cartaHTML(c)).join(''):S.p[1].mao.map(()=>costas('vermelho')).join('');$('arena').classList.toggle('assistindo',!!S.online?.esp);
@@ -1806,12 +1973,12 @@ function renderPreview(){
  if(c&&!S.online?.esp&&(S.p[1].mao.includes(c)||[...S.p[1].monstros,...S.p[1].tras].some(x=>x&&x.carta===c&&(x.virado||x.virada))))c=null;
  $('painelCarta').classList.toggle('sem-carta',!c);
  if(!c){$('preview').innerHTML='<div class="vazio">Passe o mouse sobre uma carta para ver a arte em tamanho grande, a descrição, o ataque e a defesa.</div>';return}
- const reg=c.estrelas<=4?'Invocação normal.':CONFIG.regraSacrificio==='quantidade'?`Sacrifique ${reqSac(c)} monstro${reqSac(c)>1?'s':''} para invocar.`:`Sacrifique monstros somando ${c.estrelas} estrelas ou mais.`;
+ const reg=c.fusao?`Monstro de fusão: entra em campo só pela carta ${FUSOES_INFO[c.tema].nome}.`:c.estrelas<=4?'Invocação normal.':CONFIG.regraSacrificio==='quantidade'?`Sacrifique ${reqSac(c)} monstro${reqSac(c)>1?'s':''} para invocar.`:`Sacrifique monstros somando ${c.estrelas} estrelas ou mais.`;
  let a=c.atk,d=c.def;
  (S.p||[]).forEach((pl,pi)=>pl.monstros.forEach(m=>{if(m&&m.carta.uid===c.uid&&!(m.virado&&pi!==0)){a=atkDe(pi,m);d=defDe(pi,m)}}));
  const info=c.tipo==='monstro'?`<div class="tipo">Monstro · ${c.estrelas} estrela${c.estrelas>1?'s':''}</div><div class="estrelas">${'★'.repeat(c.estrelas)}</div><div class="stats"><div class="a"><small>ATAQUE</small><b class="${a>c.atk?'up':''}">${a}</b></div><div class="d"><small>DEFESA</small><b class="${d>c.def?'up':''}">${d}</b></div></div><div class="desc">${c.texto}</div><div class="regra">${reg}</div>`:`<div class="tipo">${ROT[c.tipo].replace(/◆/g,'').trim()}</div><div class="desc">${c.texto}</div>`;
  const keep=[...S.fx];S.fx.clear();
- $('preview').innerHTML=cartaHTML(c)+`<div class="info"><h3>${c.nome}</h3>${info}</div>`;
+ $('preview').innerHTML=cartaHTML(c)+`<div class="info"><h3>${c.nome}</h3>${info}${ef(c)==='fusao'?listaFusoesHTML(c.tema):''}</div>`;
  keep.forEach(u=>S.fx.add(u));
 }
 function btn(act,label,{dis,sub,cls}={}){return `<button class="btn ${cls||''}" data-act="${act}" ${dis?'disabled':''}>${label}${sub?`<small>${sub}</small>`:''}</button>`}
@@ -1836,7 +2003,7 @@ function renderAcoes(){
    h=`<p class="dica">${CONFIG.regraSacrificio==='quantidade'?`Escolha ${reqSac(c)} monstro${reqSac(c)>1?'s':''} para sacrificar.`:`Escolha monstros que somem ${c.estrelas} estrelas ou mais.`}</p>`+btn('confSac',`Confirmar sacrifício (${M.sacs.length})`,{dis:!ok,cls:'ouro'})}
   if(M.tipo==='posicionar')h='<p class="dica">Clique numa zona de monstro brilhando.</p>';
   if(M.tipo==='alvo')h=`<p class="dica">Escolha o monstro ${M.alvo==='inimigo'?'do oponente':'seu'} que vai receber o efeito.</p>`;
-  if(M.tipo==='ataque'){const direto=!S.p[1].monstros.some(Boolean);h=`<p class="dica">${direto?'O oponente não tem monstros: ataque direto!':'Escolha o monstro do oponente que vai ser atacado.'}</p>`+(direto?btn('direto','Ataque direto',{cls:'ouro'}):'')}
+  if(M.tipo==='ataque'){const vazio=!S.p[1].monstros.some(Boolean),direto=vazio||habDe(S.p[0].monstros[M.s])==='direto';h=`<p class="dica">${vazio?'O oponente não tem monstros: ataque direto!':direto?'Escolha um monstro do oponente ou ataque direto.':'Escolha o monstro do oponente que vai ser atacado.'}</p>`+(direto?btn('direto','Ataque direto',{cls:'ouro'}):'')}
   h+=btn('cancelar','Cancelar',{cls:'ghost'});
  }else{
   const sel=S.sel;
@@ -1879,10 +2046,11 @@ async function animarAtaque(pi,s,alvo){
 function clicar(e){
  if(S.online?.esp)return;
  if(!S.fim&&e.target.closest('.slot[data-z="deck"][data-p="0"]')){menuDeck();return}
+ const es=e.target.closest('[data-esp]');if(es){verExtra(+es.dataset.esp);return}
  if(S.fim||S.ocupado)return;
  const handCard=e.target.closest('#hand0 .card');
  const slot=e.target.closest('.slot');
- if(e.target.closest('#who1')&&S.modo?.tipo==='ataque'&&!S.p[1].monstros.some(Boolean)){eu('atacar',S.modo.s,null);return}
+ if(e.target.closest('#who1')&&S.modo?.tipo==='ataque'&&(!S.p[1].monstros.some(Boolean)||habDe(S.p[0].monstros[S.modo.s])==='direto')){eu('atacar',S.modo.s,null);return}
  if(handCard){
   if(S.vez!==0||S.modo)return;
   const u=+handCard.dataset.card;S.sel=S.sel?.uid===u?null:{z:'mao',uid:u};render();return;
@@ -1914,9 +2082,9 @@ function acao(a){
   case 'comprar':if(eu('comprar')){S.comprou=true;log('Você comprou uma carta.')}render();break;
   case 'inv-atk':case 'inv-def':case 'inv-set':{const c=acharCarta(sel.uid);const pos=a==='inv-atk'?'atk':'def',virado=a==='inv-set';S.modo={tipo:c.estrelas<=4?'posicionar':'sacrificio',uid:c.uid,pos,virado,sacs:[]};render();break}
   case 'revelar':eu('revelar',sel.s);render();break;
-  case 'ativarSet':{const c=acharCarta(sel.uid);if(c.tipo==='campo'){eu('campo',c.uid,sel.s);S.sel=null;render()}else if(c.alvo){S.modo={tipo:'alvo',uid:c.uid,alvo:c.alvo,origem:sel.s};render()}else{S.sel=null;eu('magia',c.uid,null,sel.s)}break}
+  case 'ativarSet':{const c=acharCarta(sel.uid);if(ef(c)==='fusao'){const o=sel.s;escolherFusao(c).then(u=>{if(u==null)return;S.sel=null;eu('magia',c.uid,u,o)});break}if(c.tipo==='campo'){eu('campo',c.uid,sel.s);S.sel=null;render()}else if(c.alvo){S.modo={tipo:'alvo',uid:c.uid,alvo:c.alvo,origem:sel.s};render()}else{S.sel=null;eu('magia',c.uid,null,sel.s)}break}
   case 'confSac':S.modo.tipo='posicionar';render();break;
-  case 'ativar':{const c=acharCarta(sel.uid);if(c.alvo){S.modo={tipo:'alvo',uid:c.uid,alvo:c.alvo};render()}else{S.sel=null;eu('magia',c.uid,null,null)}break}
+  case 'ativar':{const c=acharCarta(sel.uid);if(ef(c)==='fusao'){escolherFusao(c).then(u=>{if(u==null)return;S.sel=null;eu('magia',c.uid,u,null)});break}if(c.alvo){S.modo={tipo:'alvo',uid:c.uid,alvo:c.alvo};render()}else{S.sel=null;eu('magia',c.uid,null,null)}break}
   case 'armar':eu('armar',sel.uid);S.sel=null;render();break;
   case 'campo':eu('campo',sel.uid,null);S.sel=null;render();break;
   case 'atacar':S.modo={tipo:'ataque',s:sel.s};render();break;
@@ -4355,7 +4523,7 @@ async function jogarMoeda(lado){
 
 function novoJogo(deckOp){
  $('ovFim').hidden=true;rand=Math.random;aplicarRegras({...REGRAS_PADRAO,sac:REGRA_OFFLINE});CONFIG.regrasSala=null;
- S={p:[novoJog('Você',false,DECK_ESCOLHIDO),novoJog('Oponente',true,deckOp||(L=>L[Math.floor(Math.random()*L.length)])(['base','sombras','areias','gelo','fogo','planta','ar']))],vez:0,turno:0,comprou:false,invocacoes:0,modo:null,sel:null,hover:null,fim:null,log:[],fx:new Set(),ocupado:false};
+ S={p:[novoJog('Você',false,DECK_ESCOLHIDO==='proprio'?DECK_ESCOLHIDO:deckComFusao(DECK_ESCOLHIDO)),novoJog('Oponente',true,deckOp||(L=>L[Math.floor(Math.random()*L.length)]+'+f')(['base','sombras','areias','gelo','fogo','planta','ar']))],vez:0,turno:0,comprou:false,invocacoes:0,modo:null,sel:null,hover:null,fim:null,log:[],fx:new Set(),ocupado:false};
  for(let i=0;i<CONFIG.maoInicial;i++){comprar(0);comprar(1)}
  S.fx.clear();render();mostrarMoeda();
 }
@@ -4621,7 +4789,7 @@ function renderMontador(){
  const ordemTipo={monstro:0,magia:1,armadilha:2,campo:3};
  const ord=(a,b)=>ordemTipo[a.tipo]-ordemTipo[b.tipo]||(a.estrelas||0)-(b.estrelas||0)||a.nome.localeCompare(b.nome);
  const filtros=[['todos','Todas'],['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos']];
- const colecao=DB.filter(c=>decksFiltro==='todos'||c.tipo===decksFiltro).sort(ord);
+ const colecao=DB.filter(c=>!c.fusao&&(decksFiltro==='todos'||c.tipo===decksFiltro)).sort(ord);
  const noDeck=DECK_PROPRIO.map(([id,q])=>[DBI[id],q]).sort((a,b)=>ord(a[0],b[0]));
  const porTipo=t=>DECK_PROPRIO.filter(([id])=>DBI[id].tipo===t).reduce((a,[,q])=>a+q,0);
  const usando=DECK_ESCOLHIDO==='proprio';
@@ -4691,7 +4859,7 @@ $('btnHistoria').onclick=abrirHistoria;$('btnHistoriaLogin').onclick=abrirHistor
 // começa o duelo contra o chefe: mostra a apresentação, depois a moeda
 function iniciarChefe(i,dif){
  const c=CAPITULOS[i];
- tela(null);novoJogo(c.deck);
+ tela(null);novoJogo(c.deck+(dif==='facil'?'':'+f'));
  const P=S.p[1],E=S.p[0];P.nome=c.nome;
  S.historia={cap:i,dif,tutorial:!!c.tutorial};
  // mão inicial e PV de cada dificuldade
@@ -4723,7 +4891,7 @@ function historiaFim(venc){
  if(novoCap&&!c.tutorial)ganhos.push(`Deck ${DECKS[c.deck].nome} liberado.`);
  if(novoCap&&CAPITULOS[H.cap+1])ganhos.push(`Capítulo ${H.cap+2} aberto: ${CAPITULOS[H.cap+1].nome} espera por você.`);
  if(novoCap&&!CAPITULOS[H.cap+1])ganhos.push('Você derrotou todos os chefes!');
- if(novaDif&&H.dif==='normal')ganhos.push('Carta extra garantida (chega numa próxima versão).');
+ if(novaDif&&H.dif==='normal')ganhos.push(`Carta ${FUSOES_INFO[c.deck].nome} liberada! Ela entra 2 vezes no deck ${DECKS[c.deck].nome}, e as 3 fusões dele ficam nas Cartas Especiais.`);
  if(novaDif&&H.dif==='dificil')ganhos.push(`Personagem ${c.nome} conquistado! Equipe na tela do Modo História.`);
  if(!ganhos.length)ganhos.push('Você já tinha essa recompensa.');
  return{tit:'Vitória!',txt:`${c.nome}: “${c.perde}” ${ganhos.join(' ')}`};
@@ -4804,11 +4972,12 @@ function iniciarOnline(id,sala,souDono,esp=false,tor=null){
  aplicarRegras(lerRegras(sala));
  rand=mulberry(sala.seed);uid=0;
  const dDono=novoDeck(listaDeck(sala.dono.deck)),dConv=novoDeck(listaDeck(sala.conv.deck));
+ const eDono=novoExtra(listaDeck(sala.dono.deck)),eConv=novoExtra(listaDeck(sala.conv.deck));
  const op=esp?sala.conv:souDono?sala.conv:sala.dono,me=esp?sala.dono:EU;
- const jog=(p,deck)=>({nome:p.nome,foto:p.foto,ia:false,pv:CONFIG.pv,deck,mao:[],monstros:Array(5).fill(null),tras:Array(5).fill(null),cemiterio:[]});
+ const jog=(p,deck,extra)=>({nome:p.nome,foto:p.foto,ia:false,pv:CONFIG.pv,deck,extra,mao:[],monstros:Array(5).fill(null),tras:Array(5).fill(null),cemiterio:[]});
  let pronto;const O={id,souDono,op,fila:[],rodando:false,n:0,viuOp:false,pronto:new Promise(r=>pronto=r),esp,donoUid:sala.dono.uid,torneio:tor?.torneio||null,r:tor?.r,m:tor?.m};
  if(esp){O.camAntes={...CAM};Object.assign(CAM,CAMS.cima);delete CAM.pendente;aplicarCam(false)}
- S={p:[jog(me,souDono?dDono:dConv),jog(op,souDono?dConv:dDono)],vez:0,turno:0,comprou:false,invocacoes:0,modo:null,sel:null,hover:null,fim:null,log:[],fx:new Set(),ocupado:false,online:O};
+ S={p:[jog(me,souDono?dDono:dConv,souDono?eDono:eConv),jog(op,souDono?dConv:dDono,souDono?eConv:eDono)],vez:0,turno:0,comprou:false,invocacoes:0,modo:null,sel:null,hover:null,fim:null,log:[],fx:new Set(),ocupado:false,online:O};
  for(let i=0;i<CONFIG.maoInicial;i++){comprar(0);comprar(1)}
  const deuCara=rand()<.5,comeca=(deuCara===souDono)?0:1; // cara: o dono da sala começa
  S.fx.clear();setWho();render();
