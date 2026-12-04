@@ -659,6 +659,17 @@ div.fus-op{cursor:default}
 @keyframes bafGira{to{transform:rotate(360deg)}}
 @keyframes bafBrilho{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(2.4) rotate(45deg)}}
 @media (max-width:700px){.baf-faixa{height:38vh}.baf-faixa img{left:50%!important;margin-left:-25vh}.baf-txt b{-webkit-text-stroke:2px #12320e}.baf-txt{top:calc(50% - 19vh - 30px)}}
+
+.esp-grupo .esp-aviso{color:var(--mut);margin:-4px 0 12px}
+.esp-aviso.ok{color:#bfe8a8}
+.deck-carta.esp-bloq .card{filter:grayscale(.85) brightness(.5)}
+.deck-carta.esp-bloq p{opacity:.5}
+.esp-cad{position:absolute;z-index:3;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(10,10,14,.88);border:1px solid var(--ouro);color:var(--ouro);font:600 12px/1 var(--txt,sans-serif);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.mont-esp{margin-top:26px;border-top:1px solid var(--linha);padding-top:16px}
+.esp-deck{margin-top:14px}
+.esp-deck h4{margin:0 0 8px;font-size:15px}
+.esp-deck h4 small{font-weight:400;color:var(--mut);margin-left:6px}
+.esp-deck h4 small.ok{color:#bfe8a8}
 </style>
 </head>
 <body>
@@ -5384,14 +5395,32 @@ function renderDecks(){
   if(!it.length)return'';
   return`<div class="deck-grupo"><h3>${nome} (${conta(it)})</h3><div class="deck-grade">${it.map(([id,n])=>{const c=DBI[id];return`<div class="deck-carta"><span class="qtd">×${n}</span>${cartaHTML({...c,uid:-1})}${t==='monstro'?`<p>${c.texto}</p>`:''}</div>`}).join('')}</div></div>`;
  }).join('');
- $('verDeck').innerHTML=`<div class="deck-cab"><h2>${d.nome}</h2>${decksVendo===DECK_ESCOLHIDO?'<button class="btn" disabled>Deck em uso</button>':!deckLivre(decksVendo)?'<button class="btn" disabled>🔒 Bloqueado</button>':`<button class="btn ouro" id="btnUsarDeck">Usar este deck</button>`}</div><p class="deck-resumo">${d.desc}${deckLivre(decksVendo)?'':` <b class="alerta-txt">Para usar este deck, vença ${chefeDe(decksVendo).nome} no Modo História.</b>`}</p>${grupos}`;
+ $('verDeck').innerHTML=`<div class="deck-cab"><h2>${d.nome}</h2>${decksVendo===DECK_ESCOLHIDO?'<button class="btn" disabled>Deck em uso</button>':!deckLivre(decksVendo)?'<button class="btn" disabled>🔒 Bloqueado</button>':`<button class="btn ouro" id="btnUsarDeck">Usar este deck</button>`}</div><p class="deck-resumo">${d.desc}${deckLivre(decksVendo)?'':` <b class="alerta-txt">Para usar este deck, vença ${chefeDe(decksVendo).nome} no Modo História.</b>`}</p>${grupos}${especiaisHTML(decksVendo)}`;
+}
+// Cartas Especiais de um deck: a magia Fusão e os 3 monstros de fusão; só liberam vencendo o chefe no Normal
+function especiaisHTML(d,titulo=true){
+ if(!FUSOES_INFO[d])return'';
+ const livre=!!HIST.v[d]?.normal,ch=chefeDe(d),cs=[DBI[idFusao(d)],...DB.filter(c=>c.fusao&&c.tema===d)];
+ const aviso=livre?`Liberadas. A ${FUSOES_INFO[d].nome} entra 2 vezes no deck e os monstros de fusão ficam na zona Cartas Especiais durante o duelo.`:`🔒 Bloqueadas. Vença ${esc(ch.nome)} no Normal, no Modo História, para usar.`;
+ return`<div class="deck-grupo esp-grupo">${titulo?`<h3>Cartas Especiais</h3>`:`<h4>${esc(DECKS[d].nome)}</h4>`}<p class="esp-aviso ${livre?'ok':''}">${aviso}</p><div class="deck-grade">${cs.map(c=>`<div class="deck-carta esp ${livre?'':'esp-bloq'}" title="${livre?'':'Vença '+esc(ch.nome)+' no Normal para liberar'}">${c.como==='fusao'&&livre?'<span class="qtd">×2</span>':''}${livre?'':'<span class="esp-cad">🔒 Normal</span>'}${cartaHTML({...c,uid:-1})}<p>${c.texto}</p></div>`).join('')}</div></div>`;
+}
+// no montador: a Fusão pode ser colocada no deck; os monstros só aparecem
+function especiaisFusao(d,qtd,n){
+ if(!FUSOES_INFO[d])return'';
+ const livre=!!HIST.v[d]?.normal,ch=chefeDe(d),f=DBI[idFusao(d)],q=qtd[f.id]||0,lim=limiteCarta(f),cheio=q>=lim||n>=TAM_DECK;
+ const mons=DB.filter(c=>c.fusao&&c.tema===d);
+ const cad=livre?'':'<span class="esp-cad">🔒 Normal</span>';
+ const fus=livre?`<button class="deck-carta pegar ${cheio?'cheio':''}" data-por="${f.id}" title="${cheio?(q>=lim?'Limite desta carta atingido':'O deck já tem 40 cartas'):'Colocar no deck'}">${q?`<span class="qtd">${q}/${lim}</span>`:''}${cartaHTML({...f,uid:-1})}</button>`
+  :`<div class="deck-carta esp esp-bloq" title="Vença ${esc(ch.nome)} no Normal para liberar">${cad}${cartaHTML({...f,uid:-1})}</div>`;
+ return`<div class="esp-deck"><h4>${esc(DECKS[d].nome)} ${livre?'<small class="ok">liberadas</small>':`<small>vença ${esc(ch.nome)} no Normal</small>`}</h4><div class="deck-grade">${fus}${mons.map(c=>`<div class="deck-carta esp ${livre?'':'esp-bloq'}" title="${livre?'Monstro de fusão: fica na zona Cartas Especiais':'Vença '+esc(ch.nome)+' no Normal para liberar'}">${cad}${cartaHTML({...c,uid:-1})}</div>`).join('')}</div></div>`;
 }
 function renderMontador(){
  const n=contaDeck(DECK_PROPRIO),qtd=Object.fromEntries(DECK_PROPRIO);
  const ordemTipo={monstro:0,magia:1,armadilha:2,campo:3};
  const ord=(a,b)=>ordemTipo[a.tipo]-ordemTipo[b.tipo]||(a.estrelas||0)-(b.estrelas||0)||a.nome.localeCompare(b.nome);
- const filtros=[['todos','Todas'],['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos']];
- const colecao=DB.filter(c=>!c.fusao&&(decksFiltro==='todos'||c.tipo===decksFiltro)).sort(ord);
+ const filtros=[['todos','Todas'],['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos'],['especiais','Especiais']];
+ const colecao=DB.filter(c=>!c.fusao&&c.como!=='fusao'&&(decksFiltro==='todos'||c.tipo===decksFiltro)).sort(ord);
+ const especiais=decksFiltro==='todos'||decksFiltro==='especiais'?`<div class="mont-esp"><h3>Cartas Especiais</h3><p class="deck-resumo">A Fusão de cada deck pode entrar no seu deck próprio (até 2 vezes). Os monstros de fusão não entram no deck: eles ficam na zona Cartas Especiais quando o deck tem a Fusão do mesmo tema.</p>${DECKS_HIST.map(d=>especiaisFusao(d,qtd,n)).join('')}</div>`:'';
  const noDeck=DECK_PROPRIO.map(([id,q])=>[DBI[id],q]).sort((a,b)=>ord(a[0],b[0]));
  const porTipo=t=>DECK_PROPRIO.filter(([id])=>DBI[id].tipo===t).reduce((a,[,q])=>a+q,0);
  const usando=DECK_ESCOLHIDO==='proprio';
@@ -5407,6 +5436,7 @@ function renderMontador(){
    <section class="mont-colecao">
     <div class="filtros">${filtros.map(([f,nome])=>`<button class="${f===decksFiltro?'on':''}" data-filtro="${f}">${nome}</button>`).join('')}</div>
     <div class="deck-grade">${colecao.map(c=>{const q=qtd[c.id]||0,lim=limiteCarta(c),cheio=q>=lim||n>=TAM_DECK;if(!cartaLivre(c.id))return`<div class="deck-carta travada" title="Libere o deck desta carta no Modo História">${q?`<span class="qtd">${q}/${lim}</span>`:''}${cartaHTML({...c,uid:-1})}</div>`;return`<button class="deck-carta pegar ${cheio?'cheio':''}" data-por="${c.id}" title="${cheio?(q>=lim?'Limite desta carta atingido':'O deck já tem 40 cartas'):'Colocar no deck'}">${q?`<span class="qtd">${q}/${lim}</span>`:''}${cartaHTML({...c,uid:-1})}</button>`}).join('')}</div>
+    ${especiais}
    </section>
   </div>`;
 }
