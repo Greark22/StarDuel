@@ -630,6 +630,30 @@ div.fus-op{cursor:default}
 .loja-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid rgba(232,200,96,.18);border-radius:10px;background:rgba(255,255,255,.03);text-align:center}
 .loja-item.tem{border-color:rgba(232,200,96,.5)}.loja-item .btn{width:100%;justify-content:center;text-align:center}.loja-tabela table{max-width:680px}
 .loja-verso{width:96px;height:134px;border-radius:8px;background:center/100% 100% no-repeat;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.booster-linha h3{margin:14px 0 8px;font-size:16px;color:var(--ink)}
+.booster-pack{position:relative;width:110px;height:150px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;
+ background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),transparent 55%),linear-gradient(160deg,var(--a),var(--b));border:2px solid var(--r);box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 0 18px rgba(0,0,0,.4);overflow:hidden}
+.booster-pack::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.05) 14px 16px)}
+.booster-pack.r3{box-shadow:0 0 18px rgba(243,197,82,.45),0 6px 16px rgba(0,0,0,.5)}.booster-pack.r2{box-shadow:0 0 14px rgba(181,123,255,.35),0 6px 16px rgba(0,0,0,.5)}
+.booster-pack::after{content:"";position:absolute;top:-60%;left:-60%;width:50%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:rotate(20deg);animation:bpBrilho 4s infinite}
+@keyframes bpBrilho{0%,70%{left:-60%}100%{left:130%}}
+.booster-pack .bp-ic{font-size:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}.booster-pack b{font:700 14px/1.1 var(--tit,serif)}.booster-pack small{font-size:11px;opacity:.8}
+.booster-pack .bp-rar{position:absolute;top:6px;left:0;right:0;font:800 10px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
+.bp-chances{margin:0;font-size:11px;line-height:1.35;color:var(--mute,#9a958a);min-height:30px}
+.rar-tag{margin:2px 0 0;font:700 11px/1 Inter,sans-serif;color:var(--r);text-align:center;letter-spacing:.05em;text-transform:uppercase}
+.modal.booster-modal{width:min(820px,94vw);max-width:none;max-height:92vh;overflow-y:auto}
+.booster-cartas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:14px 0}
+.booster-carta{--cw:132px;--ch:calc(132px*1.397);width:var(--cw);height:calc(var(--ch) + 22px);padding:0;border:0;background:none;cursor:pointer;perspective:900px;animation:bcEntra .5s calc(var(--i)*.12s) both}
+@keyframes bcEntra{from{opacity:0;transform:translateY(30px) scale(.9)}}
+.bc-in{position:relative;width:100%;height:var(--ch);transition:transform .6s;transform-style:preserve-3d}
+.booster-carta.rev .bc-in{transform:rotateY(180deg)}
+.bc-verso,.bc-frente{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px}
+.bc-verso{background:var(--verso-azul) center/100% 100%;box-shadow:0 0 0 2px var(--r),0 0 16px var(--r)}
+.booster-carta.r0 .bc-verso{box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.bc-frente{transform:rotateY(180deg)}
+.booster-carta.rev.r2 .bc-frente,.booster-carta.rev.r3 .bc-frente{box-shadow:0 0 22px var(--r)}
+.bc-rar{position:absolute;left:0;right:0;bottom:-20px;font:800 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--r)}
+.bc-nova{position:absolute;top:-8px;left:-8px;z-index:3;background:#3fbf7f;color:#04140a;font:900 11px Inter,sans-serif;border-radius:20px;padding:3px 8px}
 .loja-titulo{min-height:52px;display:grid;place-items:center;font:italic 600 16px/1.2 var(--tit,serif);color:#e8c860}
 @media (max-width:700px){
 .tela{display:block}
@@ -724,7 +748,9 @@ div.fus-op{cursor:default}
 @keyframes bafFundo{0%{opacity:0}12%,84%{opacity:1}100%{opacity:0}}
 @keyframes bafGira{to{transform:rotate(360deg)}}
 @keyframes bafBrilho{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(2.4) rotate(45deg)}}
-@media (max-width:700px){.baf-faixa{height:38vh}.baf-faixa img{left:50%!important;margin-left:-25vh}.baf-txt b{-webkit-text-stroke:2px #12320e}.baf-txt{top:calc(50% - 19vh - 30px)}}
+@media (max-width:700px){
+.booster-carta{--cw:96px;--ch:calc(96px*1.397)}.booster-cartas{gap:10px}
+.baf-faixa{height:38vh}.baf-faixa img{left:50%!important;margin-left:-25vh}.baf-txt b{-webkit-text-stroke:2px #12320e}.baf-txt{top:calc(50% - 19vh - 30px)}}
 
 .esp-grupo .esp-aviso{color:var(--mut);margin:-4px 0 12px}
 .esp-aviso.ok{color:#bfe8a8}
@@ -866,6 +892,14 @@ div.fus-op{cursor:default}
     </div>
   </div>
 </section>
+<div class="overlay" id="ovBooster" hidden style="z-index:90">
+  <div class="modal booster-modal">
+    <h2 id="boosterTit">Booster</h2>
+    <p id="boosterSub">Clique nas cartas para revelar.</p>
+    <div class="booster-cartas" id="boosterCartas"></div>
+    <div class="linha"><button class="btn ghost" id="btnBoosterTodas">Revelar todas</button><button class="btn ouro" id="btnBoosterOutro">Abrir outro</button><button class="btn" id="btnBoosterFechar">Fechar</button></div>
+  </div>
+</div>
 <section class="tela" id="telaLoja" hidden>
   <header class="topoInicio">
     <div><h1>Loja</h1><p class="tor-info">Ganhe pontos vencendo os chefes do Modo História. Cada chefe vale o dobro do anterior.</p></div>
@@ -874,6 +908,8 @@ div.fus-op{cursor:default}
   </header>
   <div class="loja-corpo">
     <div class="loja-tabela" id="lojaTabela"></div>
+    <h2 class="loja-tit">Boosters</h2><p class="loja-sub">Cada booster traz 5 cartas aleatórias do tipo escolhido. Quanto mais raro o booster, maior a chance de cartas raras, mas as lendárias continuam difíceis. As cartas vão para a sua coleção e podem entrar no deck próprio.</p>
+    <div id="lojaBoosters"></div>
     <h2 class="loja-tit">Versos de carta</h2><p class="loja-sub">Muda o verso das suas cartas no duelo.</p>
     <div class="loja-grade" id="lojaVersos"></div>
     <h2 class="loja-tit">Títulos</h2><p class="loja-sub">Aparece embaixo do seu nome.</p>
@@ -1253,17 +1289,17 @@ const DIFS={
  normal:{nome:'Normal',desc:'Duelo justo: os dois com 4000 PV e 5 cartas. O chefe usa a carta Fusão.',premio:c=>`A carta ${FUSOES_INFO[c.deck].nome}: entra no seu deck ${DECKS[c.deck].nome} e libera 3 monstros de fusão`},
  dificil:{nome:'Difícil',desc:'O chefe tem 8000 PV, 6 cartas e enxerga as suas cartas viradas.',premio:c=>`O personagem ${c.nome}`}
 };
-const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||'',pts:+h.pts||0,loja:Array.isArray(h.loja)?h.loja:[],verso:h.verso||'',titulo:h.titulo||''}}catch(e){return{v:{},pers:'',pts:0,loja:[],verso:'',titulo:''}}};
+const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||'',pts:+h.pts||0,cartas:h.cartas&&typeof h.cartas==='object'?h.cartas:{},loja:Array.isArray(h.loja)?h.loja:[],verso:h.verso||'',titulo:h.titulo||''}}catch(e){return{v:{},pers:'',pts:0,cartas:{},loja:[],verso:'',titulo:''}}};
 let HIST=lerHist();setTimeout(()=>{try{aplicarVerso()}catch(e){}},0);
 const salvarHist=()=>{try{localStorage.setItem('duelo-historia',JSON.stringify(HIST))}catch(e){}if(EU&&REDE.salvarHistoria)REDE.salvarHistoria(HIST).catch(()=>{})};
 // junta o progresso salvo na conta com o deste navegador (vale sempre o que foi mais longe)
-function juntarHist(h){if(!h||!h.v)return;for(const [d,r] of Object.entries(h.v)){const a=HIST.v[d]||(HIST.v[d]={});for(const k of ['facil','normal','dificil'])if(r&&r[k])a[k]=1}if(!HIST.pers&&h.pers)HIST.pers=h.pers;HIST.pts=Math.max(HIST.pts||0,+h.pts||0);HIST.loja=[...new Set([...(HIST.loja||[]),...(Array.isArray(h.loja)?h.loja:[])])];if(!HIST.verso&&h.verso)HIST.verso=h.verso;if(!HIST.titulo&&h.titulo)HIST.titulo=h.titulo;aplicarVerso()}
+function juntarHist(h){if(!h||!h.v)return;for(const [d,r] of Object.entries(h.v)){const a=HIST.v[d]||(HIST.v[d]={});for(const k of ['facil','normal','dificil'])if(r&&r[k])a[k]=1}if(!HIST.pers&&h.pers)HIST.pers=h.pers;HIST.pts=Math.max(HIST.pts||0,+h.pts||0);HIST.cartas=HIST.cartas||{};if(h.cartas&&typeof h.cartas==='object')for(const [id,n] of Object.entries(h.cartas))HIST.cartas[id]=Math.max(HIST.cartas[id]||0,+n||0);HIST.loja=[...new Set([...(HIST.loja||[]),...(Array.isArray(h.loja)?h.loja:[])])];if(!HIST.verso&&h.verso)HIST.verso=h.verso;if(!HIST.titulo&&h.titulo)HIST.titulo=h.titulo;aplicarVerso()}
 const venceuCap=d=>{const r=HIST.v[d];return!!(r&&(r.facil||r.normal||r.dificil))};
 const capLivre=i=>i===0||venceuCap(CAPITULOS[i-1].deck);
 const deckLivre=d=>d==='base'||d==='proprio'||venceuCap(d);
 const DECKS_HIST=CAPITULOS.map(c=>c.deck);
 // uma carta pode ir no deck próprio se estiver num deck já liberado (ou em nenhum deck bloqueado)
-function cartaLivre(id){if(DBI[id]?.fusao)return false;if(DBI[id]?.como==='fusao')return!!HIST.v[DBI[id].tema]?.normal;let bloq=false;for(const d of DECKS_HIST){if(DECKS[d].cartas.some(([x])=>x===id)){if(deckLivre(d))return true;bloq=true}}return!bloq}
+function cartaLivre(id){if(DBI[id]?.fusao)return false;if(HIST.cartas?.[id]>0)return true;if(DBI[id]?.como==='fusao')return!!HIST.v[DBI[id].tema]?.normal;let bloq=false;for(const d of DECKS_HIST){if(DECKS[d].cartas.some(([x])=>x===id)){if(deckLivre(d))return true;bloq=true}}return!bloq}
 const chefeDe=d=>CAPITULOS.find(c=>c.deck===d);
 // no online o deck próprio viaja dentro da sala como texto: "p:rato*2,lobo*1,..."
 const codificarDeck=l=>'p:'+l.map(([id,n])=>id+'*'+n).join(',');
@@ -1659,6 +1695,30 @@ for(const [k,t] of Object.entries(VERSOS))document.documentElement.style.setProp
 /* ---------- loja: pontos do Modo História ---------- */
 const PONTOS_BASE={facil:100,normal:200,dificil:1000};
 const pontosDe=(cap,dif)=>PONTOS_BASE[dif]*Math.pow(2,cap);
+/* raridade: monstros pelas estrelas; magias, armadilhas e campos pelo capítulo do deck onde aparecem */
+const RARIDADES=[{id:'comum',nome:'Comum',cor:'#b9b4a8'},{id:'rara',nome:'Rara',cor:'#5fa8ff'},{id:'epica',nome:'Épica',cor:'#b57bff'},{id:'lendaria',nome:'Lendária',cor:'#f3c552'}];
+let _rarCache={};
+function raridade(c){
+ if(typeof c==='string')c=DBI[c];if(!c)return 0;if(_rarCache[c.id]!=null)return _rarCache[c.id];
+ let r;
+ if(c.fusao){const e=c.estrelas||6;r=e<=6?0:e===7?1:e===8?2:3}
+ else if(c.tipo==='monstro'){const e=c.estrelas||1;r=e<=3?0:e<=5?1:e<=7?2:3}
+ else{const caps=CAPITULOS.map((ch,i)=>DECKS[ch.deck]?.cartas.some(([x])=>x===c.id)?i:99);const cap=c.como==='fusao'?CAPITULOS.findIndex(ch=>ch.deck===c.tema):Math.min(...caps);
+  r=c.como==='fusao'?(cap<=2?1:2):cap>=99?1:cap<=1?0:cap<=3?1:cap<=5?2:3}
+ return _rarCache[c.id]=r;
+}
+const TIPOS_BOOSTER=[{id:'monstro',nome:'Monstros',icone:'🐉',cor:['#2a5aa8','#0c1a3a'],f:c=>c.tipo==='monstro'&&!c.fusao},{id:'magia',nome:'Magias',icone:'✨',cor:['#7a3ab0','#1e0c34'],f:c=>c.tipo==='magia'&&c.como!=='fusao'},{id:'armadilha',nome:'Armadilhas',icone:'🪤',cor:['#a8283a','#2e0a10'],f:c=>c.tipo==='armadilha'},{id:'campo',nome:'Campos',icone:'🏞️',cor:['#2a8a4a','#0a2614'],f:c=>c.tipo==='campo'},{id:'fusao',nome:'Fusão',icone:'🌀',cor:['#c0861e','#2e1a04'],f:c=>c.fusao||c.como==='fusao'}];
+/* chance de cada raridade por carta, conforme a raridade do booster */
+const CHANCES_BOOSTER=[[75,20,4,1],[35,50,12,3],[20,35,40,5],[15,30,40,15]];
+const precoBooster=r=>1000*Math.pow(2,r);
+const CARTAS_POR_BOOSTER=5;
+function chancesReais(tipo,r){const pool=DB.filter(TIPOS_BOOSTER.find(t=>t.id===tipo).f);const w=CHANCES_BOOSTER[r].map((p,k)=>pool.some(c=>raridade(c)===k)?p:0);const tot=w.reduce((a,b)=>a+b,0);return w.map(x=>x/tot)}
+function abrirBoosterSorteio(tipo,r){
+ const pool=DB.filter(TIPOS_BOOSTER.find(t=>t.id===tipo).f),ch=chancesReais(tipo,r),out=[];
+ for(let i=0;i<CARTAS_POR_BOOSTER;i++){let x=Math.random(),k=0;while(k<3&&x>=ch[k]){x-=ch[k];k++}while(ch[k]===0)k--;
+  const op=pool.filter(c=>raridade(c)===k);out.push(op[Math.floor(Math.random()*op.length)])}
+ return out;
+}
 const LOJA_VERSOS=[
  {id:'v-esmeralda',nome:'Verso Esmeralda',preco:300,t:{centro:'#3aff8a',meio:'#0a6a3a',fundo:'#02140a',risco:'#7affb0',brilho:'#d0ffe0',gema:'#12c060'}},
  {id:'v-ametista',nome:'Verso Ametista',preco:800,t:{centro:'#b47aff',meio:'#3e1484',fundo:'#0c0420',risco:'#c8a0ff',brilho:'#efe0ff',gema:'#8a3aff'}},
@@ -6437,9 +6497,11 @@ let decksFiltro='todos';
 function renderDecks(){
  const conta=contaDeck;
  const ordem=['base','sombras','areias','gelo','fogo','planta','ar','proprio'];
- $('listaDecks').innerHTML=ordem.map(id=>{const d=DECKS[id];const n=conta(d.cartas);const sub=id==='proprio'?(n===TAM_DECK?`${n} cartas · pronto para usar`:`${n} de ${TAM_DECK} cartas · em montagem`):`${n} cartas · ${d.cartas.length} diferentes`;
+ const col=minhaColecao();
+ $('listaDecks').innerHTML=`<button class="deck-op colecao ${decksVendo==='colecao'?'on':''}" data-deck-ver="colecao"><b>Minhas cartas</b><small>${col.total} cartas · ${col.itens.length} diferentes</small></button>`+ordem.map(id=>{const d=DECKS[id];const n=conta(d.cartas);const sub=id==='proprio'?(n===TAM_DECK?`${n} cartas · pronto para usar`:`${n} de ${TAM_DECK} cartas · em montagem`):`${n} cartas · ${d.cartas.length} diferentes`;
   const tr=!deckLivre(id);return`<button class="deck-op ${id===decksVendo?'on':''} ${id==='proprio'?'proprio':''} ${tr?'bloq':''}" data-deck-ver="${id}"><b>${tr?'🔒 ':''}${d.nome}</b><small>${sub}</small>${id===DECK_ESCOLHIDO?'<span class="em-uso">Em uso</span>':''}${tr?`<span class="cadeado">Vença ${chefeDe(id).nome} no Modo História</span>`:''}</button>`}).join('');
  if(decksVendo==='proprio'){renderMontador();return}
+ if(decksVendo==='colecao'){renderColecao(col);return}
  const d=DECKS[decksVendo],tipos=[['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos']];
  const grupos=tipos.map(([t,nome])=>{
   const it=d.cartas.filter(([id])=>DBI[id].tipo===t).sort((a,b)=>(DBI[a[0]].estrelas||0)-(DBI[b[0]].estrelas||0));
@@ -6447,6 +6509,28 @@ function renderDecks(){
   return`<div class="deck-grupo"><h3>${nome} (${conta(it)})</h3><div class="deck-grade">${it.map(([id,n])=>{const c=DBI[id];return`<div class="deck-carta"><span class="qtd">×${n}</span>${cartaHTML({...c,uid:-1})}${t==='monstro'?`<p>${c.texto}</p>`:''}</div>`}).join('')}</div></div>`;
  }).join('');
  $('verDeck').innerHTML=`<div class="deck-cab"><h2>${d.nome}</h2>${decksVendo===DECK_ESCOLHIDO?'<button class="btn" disabled>Deck em uso</button>':!deckLivre(decksVendo)?'<button class="btn" disabled>🔒 Bloqueado</button>':`<button class="btn ouro" id="btnUsarDeck">Usar este deck</button>`}</div><p class="deck-resumo">${d.desc}${deckLivre(decksVendo)?'':` <b class="alerta-txt">Para usar este deck, vença ${chefeDe(decksVendo).nome} no Modo História.</b>`}</p>${grupos}${especiaisHTML(decksVendo)}`;
+}
+// coleção: soma das cópias de cada carta nos decks liberados + Cartas Especiais liberadas no Normal
+function minhaColecao(){
+ const m={};const add=(id,n,de)=>{const x=m[id]||(m[id]={c:DBI[id],n:0,de:[]});x.n+=n;if(!x.de.includes(de))x.de.push(de)};
+ for(const d of DECKS_HIST){if(!deckLivre(d))continue;for(const [id,n] of DECKS[d].cartas)add(id,n,DECKS[d].nome);
+  if(FUSOES_INFO[d]&&HIST.v[d]?.normal){add(idFusao(d),2,'Cartas Especiais');for(const c of DB.filter(c=>c.fusao&&c.tema===d))add(c.id,1,'Cartas Especiais')}}
+ for(const [id,n] of Object.entries(HIST.cartas||{}))if(DBI[id]&&n>0)add(id,n,'Boosters');
+ const itens=Object.values(m);return{itens,total:itens.reduce((a,x)=>a+x.n,0),tem:id=>m[id]?.n||0};
+}
+function renderColecao(col){
+ const ordemTipo={monstro:0,magia:1,armadilha:2,campo:3};
+ const ord=(a,b)=>(a.fusao?1:0)-(b.fusao?1:0)||ordemTipo[a.tipo]-ordemTipo[b.tipo]||(a.estrelas||0)-(b.estrelas||0)||a.nome.localeCompare(b.nome);
+ const filtros=[['todos','Todas'],['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos'],['especiais','Especiais']];
+ const passa=c=>decksFiltro==='todos'||(decksFiltro==='especiais'?(c.fusao||c.como==='fusao'):(c.tipo===decksFiltro&&!c.fusao&&c.como!=='fusao'));
+ const todas=DB.filter(passa).sort(ord),tenho=todas.filter(c=>col.tem(c.id)),falta=todas.filter(c=>!col.tem(c.id));
+ const porTipo=t=>col.itens.filter(x=>x.c.tipo===t&&!x.c.fusao).reduce((a,x)=>a+x.n,0);
+ const cartao=(c,q)=>{const x=col.itens.find(i=>i.c.id===c.id);const R=RARIDADES[raridade(c)];return`<div class="deck-carta ${q?'':'travada'}" title="${q?'Vem de: '+esc(x.de.join(', ')):'Ainda não liberada'}"><span class="qtd">×${q}</span>${cartaHTML({...c,uid:-1})}<p class="esp-nome">${esc(c.nome)}</p><p class="rar-tag" style="--r:${R.cor}">${R.nome}</p></div>`};
+ $('verDeck').innerHTML=`<div class="deck-cab"><h2>Minhas cartas</h2><span class="contador ok">${col.total} cartas</span></div>
+  <p class="deck-resumo">Todas as cartas que você tem, somando as cópias dos decks liberados, das Cartas Especiais e dos boosters da Loja. São ${col.itens.length} cartas diferentes de ${DB.length}: ${porTipo('monstro')} monstros, ${porTipo('magia')} magias, ${porTipo('armadilha')} armadilhas e ${porTipo('campo')} campos. Passe o mouse numa carta para ver de onde ela vem.</p>
+  <div class="filtros">${filtros.map(([f,nome])=>`<button class="${f===decksFiltro?'on':''}" data-filtro="${f}">${nome}</button>`).join('')}</div>
+  <div class="deck-grupo"><h3>Você tem (${tenho.length})</h3>${tenho.length?`<div class="deck-grade">${tenho.map(c=>cartao(c,col.tem(c.id))).join('')}</div>`:'<p class="deck-resumo">Nenhuma carta deste tipo ainda.</p>'}</div>
+  ${falta.length?`<div class="deck-grupo"><h3>Ainda não liberadas (${falta.length})</h3><p class="deck-resumo">Vença os chefes do Modo História para liberar os decks e as Cartas Especiais, ou compre boosters na Loja.</p><div class="deck-grade">${falta.map(c=>cartao(c,0)).join('')}</div></div>`:''}`;
 }
 // Cartas Especiais de um deck: a magia Fusão e os 3 monstros de fusão; só liberam vencendo o chefe no Normal
 function especiaisHTML(d,titulo=true){
@@ -6587,6 +6671,7 @@ function abrirLoja(de){lojaVolta=de||(EU?'telaInicio':'telaLogin');tela('telaLoj
 function renderLoja(){
  const pts=HIST.pts||0,tem=id=>(HIST.loja||[]).includes(id),f=n=>n.toLocaleString('pt-BR');
  $('lojaPts').textContent=f(pts);
+ renderBoosters(pts);
  const difs=['facil','normal','dificil'];
  $('lojaTabela').innerHTML=`<table><thead><tr><th>Chefe</th>${difs.map(d=>`<th>${DIFS[d].nome}</th>`).join('')}</tr></thead><tbody>${CAPITULOS.map((c,i)=>`<tr><td>${capLivre(i)?esc(c.nome):'???'}</td>${difs.map(d=>`<td>${f(pontosDe(i,d))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const botao=(it,equipado)=>tem(it.id)?(equipado?'<button class="btn" disabled>Em uso</button>':`<button class="btn" data-equipar="${it.id}">Usar</button>`):`<button class="btn ouro" data-comprar="${it.id}" ${pts<it.preco?'disabled':''}>${f(it.preco)} pts</button>`;
@@ -6597,7 +6682,32 @@ function renderLoja(){
  $('lojaTitulos').innerHTML=`<div class="loja-item"><div class="loja-titulo">Duelista</div><b>Sem título</b>${semT?'<button class="btn" disabled>Em uso</button>':'<button class="btn" data-equipar="t-padrao">Usar</button>'}</div>`+
   LOJA_TITULOS.map(t=>`<div class="loja-item ${tem(t.id)?'tem':''}"><div class="loja-titulo">${esc(t.nome)}</div><b>Título</b>${botao(t,HIST.titulo===t.id)}</div>`).join('');
 }
+function boosterArte(t,r){const R=RARIDADES[r];return`<div class="booster-pack r${r}" style="--a:${t.cor[0]};--b:${t.cor[1]};--r:${R.cor}"><span class="bp-rar">${R.nome}</span><span class="bp-ic">${t.icone}</span><b>${t.nome}</b><small>${CARTAS_POR_BOOSTER} cartas</small></div>`}
+function renderBoosters(pts){
+ const f=n=>n.toLocaleString('pt-BR');
+ $('lojaBoosters').innerHTML=TIPOS_BOOSTER.map(t=>`<div class="booster-linha"><h3>${t.icone} ${t.nome}</h3><div class="loja-grade">${RARIDADES.map((R,r)=>{const ch=chancesReais(t.id,r),pr=precoBooster(r);
+  const txt=RARIDADES.map((x,k)=>ch[k]?`${x.nome} ${Math.round(ch[k]*1000)/10}%`:'').filter(Boolean).join(' · ');
+  return`<div class="loja-item">${boosterArte(t,r)}<p class="bp-chances" title="Chance de cada carta">${txt}</p><button class="btn ouro" data-booster="${t.id}:${r}" ${pts<pr?'disabled':''}>${f(pr)} pts</button></div>`}).join('')}</div></div>`).join('');
+}
+let boosterUlt=null;
+function comprarBooster(tipo,r){
+ const pr=precoBooster(r);if((HIST.pts||0)<pr)return;
+ const cs=abrirBoosterSorteio(tipo,r);HIST.pts-=pr;HIST.cartas=HIST.cartas||{};
+ const novas=cs.map(c=>{const nova=!(HIST.cartas[c.id]>0)&&!minhaColecao().tem(c.id);HIST.cartas[c.id]=(HIST.cartas[c.id]||0)+1;return nova});
+ salvarHist();boosterUlt=[tipo,r];renderLoja();
+ const t=TIPOS_BOOSTER.find(x=>x.id===tipo);
+ $('boosterTit').textContent=`Booster de ${t.nome} · ${RARIDADES[r].nome}`;
+ $('boosterSub').textContent=`Clique nas cartas para revelar. Você ainda tem ${(HIST.pts||0).toLocaleString('pt-BR')} pontos.`;
+ $('boosterCartas').innerHTML=cs.map((c,i)=>{const k=raridade(c),R=RARIDADES[k];return`<button class="booster-carta r${k}" style="--r:${R.cor};--i:${i}" data-rev="${i}"><div class="bc-in"><div class="bc-verso"></div><div class="bc-frente">${cartaHTML({...c,uid:-1})}<span class="bc-rar">${R.nome}</span>${novas[i]?'<span class="bc-nova">Nova!</span>':''}</div></div></button>`}).join('');
+ $('btnBoosterOutro').disabled=(HIST.pts||0)<pr;$('btnBoosterOutro').textContent=`Abrir outro (${pr.toLocaleString('pt-BR')} pts)`;
+ $('ovBooster').hidden=false;
+}
+$('boosterCartas').onclick=e=>{const b=e.target.closest('[data-rev]');if(b)b.classList.add('rev')};
+$('btnBoosterTodas').onclick=()=>document.querySelectorAll('#boosterCartas .booster-carta').forEach((b,i)=>setTimeout(()=>b.classList.add('rev'),i*180));
+$('btnBoosterFechar').onclick=()=>{$('ovBooster').hidden=true};
+$('btnBoosterOutro').onclick=()=>{if(boosterUlt)comprarBooster(...boosterUlt)};
 $('telaLoja').onclick=e=>{
+ const bo=e.target.closest('[data-booster]');if(bo){const [t,r]=bo.dataset.booster.split(':');comprarBooster(t,+r);return}
  const c=e.target.closest('[data-comprar]'),q=e.target.closest('[data-equipar]');
  if(c){const id=c.dataset.comprar,it=[...LOJA_VERSOS,...LOJA_TITULOS].find(x=>x.id===id);if(!it||(HIST.loja||[]).includes(id)||(HIST.pts||0)<it.preco)return;
   HIST.pts-=it.preco;HIST.loja=[...(HIST.loja||[]),id];if(id[0]==='v')HIST.verso=id;else HIST.titulo=id;aplicarVerso();salvarHist();renderLoja();return}
