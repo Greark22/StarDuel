@@ -6761,11 +6761,11 @@ function iniciarChefe(i,dif){
  P.pv={facil:3000,normal:4000,dificil:8000}[dif];
  if(dif==='dificil'){P.veOculto=true}
  setWho();render();
- $('who1').querySelector('.name').textContent=c.nome;$('who1').querySelector('.avatar').innerHTML=c.retrato?`<img src="${c.retrato}" alt="">`:c.emb;P.hab=c.hab?.id||null;
+ $('who1').querySelector('.name').textContent=c.nome;$('who1').querySelector('.avatar').innerHTML=c.retrato?`<img src="${c.retrato}" alt="">`:c.emb;P.hab=dif!=='facil'&&c.hab?.id||null;
  $('ovMoeda').hidden=true;
  $('chefeEmb').innerHTML=emblema(c,'grande');$('chefeNome').textContent=c.nome;$('chefeTit').textContent=`${c.titulo} · ${DIFS[dif].nome}`;
  $('chefeFala').textContent=`“${c.fala}”`;
- $('chefeDica').innerHTML=c.tutorial?'<b>Tutorial.</b> Durante este duelo, o painel da direita mostra o que fazer em cada passo.':`${esc(DIFS[dif].desc)}`;
+ $('chefeDica').innerHTML=(c.tutorial?'<b>Tutorial.</b> Durante este duelo, o painel da direita mostra o que fazer em cada passo.':esc(DIFS[dif].desc))+(c.hab&&dif!=='facil'?` <b>Neste nível, ${esc(c.nome)} usa a habilidade ${esc(c.hab.nome)}:</b> ${esc(c.hab.desc)}`:'');
  $('ovChefe').hidden=false;
 }
 $('btnChefeIr').onclick=()=>{$('ovChefe').hidden=true;mostrarMoeda()};
