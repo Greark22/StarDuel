@@ -665,6 +665,7 @@ div.fus-op{cursor:default}
 .busca-faixas input{width:74px}.busca-faixas i{font-style:normal}
 .busca-ef select{min-width:200px}
 .busca-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute,#9a958a)}
+.perf-titulo{display:block;color:#e8c860;font:italic 600 15px/1.3 var(--tit,serif);margin:2px 0}
 .loja-titulo{min-height:52px;display:grid;place-items:center;font:italic 600 16px/1.2 var(--tit,serif);color:#e8c860}
 @media (max-width:700px){
 .tela{display:block}
@@ -877,7 +878,7 @@ div.fus-op{cursor:default}
     <div>
       <div class="perfil-cab">
         <label title="Trocar foto de perfil"><div class="foto" id="perfFoto"></div><input type="file" accept="image/*" id="arqPerfil2" hidden></label>
-        <h2 id="perfNome"></h2><small id="perfPers"></small>
+        <h2 id="perfNome"></h2><small class="perf-titulo" id="perfTitulo"></small><small id="perfPers"></small>
         <div class="perfil-resumo" id="perfResumo"></div>
       </div>
       <div class="perfil-conta" id="perfConta">
@@ -902,6 +903,7 @@ div.fus-op{cursor:default}
     <div>
       <section class="perfil-sec"><h2>Níveis vencidos</h2><p>Cada chefe do Modo História pode ser vencido no Fácil, no Normal e no Difícil.</p><div style="overflow-x:auto"><table class="niveis" id="perfNiveis"></table></div></section>
       <section class="perfil-sec"><h2>Personagens</h2><p>Ganhe um personagem vencendo o chefe dele no Difícil.</p><div class="pers-grade" id="perfPers2"></div></section>
+      <section class="perfil-sec"><h2>Títulos</h2><p>O título aparece embaixo do seu nome. Compre mais títulos na Loja com os pontos do Modo História.</p><div class="loja-grade" id="perfTitulos"></div></section>
     </div>
   </div>
 </section>
@@ -6514,16 +6516,17 @@ $('btnCancelarSala').onclick=()=>{if(!salaEspera)return;salaEspera.off();REDE.sa
 
 /* ---------- tela Decks ---------- */
 let decksVendo=null,decksVolta='telaLogin';
-function abrirDecks(){decksVolta=$('telaInicio').hidden?'telaLogin':'telaInicio';decksVendo=DECK_ESCOLHIDO;tela('telaDecks');renderDecks()}
+function abrirDecks(ver){decksVolta=$('telaInicio').hidden&&!EU?'telaLogin':'telaInicio';decksVendo=typeof ver==='string'?ver:DECK_ESCOLHIDO;tela('telaDecks');renderDecks()}
 let decksFiltro='todos';
 function renderDecks(){
  const conta=contaDeck;
  const ordem=['base','sombras','areias','gelo','fogo','planta','ar','proprio'];
  const col=minhaColecao();
- $('listaDecks').innerHTML=`<button class="deck-op colecao ${decksVendo==='colecao'?'on':''}" data-deck-ver="colecao"><b>Minhas cartas</b><small>${col.total} cartas · ${col.itens.length} diferentes</small></button>`+ordem.map(id=>{const d=DECKS[id];const n=conta(d.cartas);const sub=id==='proprio'?(n===TAM_DECK?`${n} cartas · pronto para usar`:`${n} de ${TAM_DECK} cartas · em montagem`):`${n} cartas · ${d.cartas.length} diferentes`;
+ $('listaDecks').innerHTML=`<button class="deck-op colecao ${decksVendo==='colecao'?'on':''}" data-deck-ver="colecao"><b>Minhas cartas</b><small>${col.total} cartas · ${col.itens.length} diferentes</small></button><button class="deck-op colecao ${decksVendo==='versos'?'on':''}" data-deck-ver="versos"><b>Verso das cartas</b><small>${(LOJA_VERSOS.find(v=>v.id===HIST.verso&&(HIST.loja||[]).includes(v.id))||{nome:'Verso Clássico'}).nome}</small></button>`+ordem.map(id=>{const d=DECKS[id];const n=conta(d.cartas);const sub=id==='proprio'?(n===TAM_DECK?`${n} cartas · pronto para usar`:`${n} de ${TAM_DECK} cartas · em montagem`):`${n} cartas · ${d.cartas.length} diferentes`;
   const tr=!deckLivre(id);return`<button class="deck-op ${id===decksVendo?'on':''} ${id==='proprio'?'proprio':''} ${tr?'bloq':''}" data-deck-ver="${id}"><b>${tr?'🔒 ':''}${d.nome}</b><small>${sub}</small>${id===DECK_ESCOLHIDO?'<span class="em-uso">Em uso</span>':''}${tr?`<span class="cadeado">Vença ${chefeDe(id).nome} no Modo História</span>`:''}</button>`}).join('');
  if(decksVendo==='proprio'){renderMontador();return}
  if(decksVendo==='colecao'){renderColecao(col);return}
+ if(decksVendo==='versos'){renderVersosDeck();return}
  const d=DECKS[decksVendo],tipos=[['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos']];
  const grupos=tipos.map(([t,nome])=>{
   const it=d.cartas.filter(([id])=>DBI[id].tipo===t).sort((a,b)=>(DBI[a[0]].estrelas||0)-(DBI[b[0]].estrelas||0));
@@ -6568,6 +6571,12 @@ function minhaColecao(){
   if(FUSOES_INFO[d]&&HIST.v[d]?.normal){add(idFusao(d),2,'Cartas Especiais');for(const c of DB.filter(c=>c.fusao&&c.tema===d))add(c.id,1,'Cartas Especiais')}}
  for(const [id,n] of Object.entries(HIST.cartas||{}))if(DBI[id]&&n>0)add(id,n,'Boosters');
  const itens=Object.values(m);return{itens,total:itens.reduce((a,x)=>a+x.n,0),tem:id=>m[id]?.n||0};
+}
+function renderVersosDeck(){
+ const tem=id=>(HIST.loja||[]).includes(id),atual=LOJA_VERSOS.find(v=>v.id===HIST.verso&&tem(v.id));
+ const item=(id,nome,t,on,livre,preco)=>`<div class="loja-item ${on?'tem':''}"><div class="loja-verso" style="background-image:${svgVerso(t)};${livre?'':'opacity:.4'}"></div><b>${esc(nome)}</b>${on?'<button class="btn" disabled>Em uso</button>':livre?`<button class="btn" data-verso="${id}">Usar</button>`:`<button class="btn ghost" data-ir-loja>${preco.toLocaleString('pt-BR')} pts na Loja</button>`}</div>`;
+ $('verDeck').innerHTML=`<div class="deck-cab"><h2>Verso das cartas</h2></div><p class="deck-resumo">Escolha o verso das suas cartas no duelo. Os versos novos são comprados na Loja com os pontos do Modo História.</p>
+  <div class="loja-grade">${item('v-padrao','Verso Clássico',VERSOS.azul,!atual,true,0)}${LOJA_VERSOS.map(v=>item(v.id,v.nome,v.t,atual?.id===v.id,tem(v.id),v.preco)).join('')}</div>`;
 }
 function renderColecao(col){
  const ordemTipo={monstro:0,magia:1,armadilha:2,campo:3};
@@ -6641,6 +6650,8 @@ $('verDeck').onclick=e=>{
  const f=e.target.closest('[data-filtro]');if(f){decksFiltro=f.dataset.filtro;renderDecks();return}
  const t=e.target.closest('[data-tirar]');if(t){mexerProprio(t.dataset.tirar,-1);return}
  const p=e.target.closest('[data-por]');if(p){mexerProprio(p.dataset.por,1);return}
+ const vs=e.target.closest('[data-verso]');if(vs){HIST.verso=vs.dataset.verso==='v-padrao'?'':vs.dataset.verso;aplicarVerso();salvarHist();renderDecks();return}
+ if(e.target.closest('[data-ir-loja]')){abrirLoja('telaDecks');return}
  if(e.target.closest('#btnLimparProprio')){DECK_PROPRIO=[];salvarProprio();renderDecks()}
 };
 $('verDeck').oninput=e=>{const k=e.target.dataset?.b;if(!k)return;BUSCA[k]=e.target.value;const id=e.target.id;let pos=null;try{pos=e.target.selectionStart}catch(er){}
@@ -6772,7 +6783,7 @@ $('telaLoja').onclick=e=>{
  if(q){const id=q.dataset.equipar;if(id==='v-padrao')HIST.verso='';else if(id==='t-padrao')HIST.titulo='';else if(id[0]==='v')HIST.verso=id;else HIST.titulo=id;aplicarVerso();salvarHist();renderLoja()}
 };
 $('btnLoja').onclick=()=>abrirLoja('telaInicio');$('btnLojaHist').onclick=()=>abrirLoja('telaHistoria');
-$('btnVoltarLoja').onclick=()=>{if(lojaVolta==='telaHistoria')abrirHistoria();else if(lojaVolta==='telaInicio'&&EU)abrirInicio();else tela('telaLogin')};
+$('btnVoltarLoja').onclick=()=>{if(lojaVolta==='telaHistoria')abrirHistoria();else if(lojaVolta==='telaPerfil')abrirPerfil();else if(lojaVolta==='telaDecks')abrirDecks('versos');else if(lojaVolta==='telaInicio'&&EU)abrirInicio();else tela('telaLogin')};
 /* ---------- tela Perfil ---------- */
 let TROCANDO=false,perfilVolta='telaInicio';
 function abrirPerfil(){perfilVolta=EU?'telaInicio':'telaLogin';tela('telaPerfil');renderPerfil()}
@@ -6782,6 +6793,11 @@ function renderPerfil(){
  $('perfFoto').innerHTML=on?fotoHTML(EU.foto,EU.nome):'?';$('perfNome').textContent=on?EU.nome:'Jogando offline';
  const p=HIST.pers&&HIST.v[HIST.pers]?.dificil?chefeDe(HIST.pers):null;
  $('perfPers').textContent=p?`Personagem: ${p.emb} ${p.nome}`:'Nenhum personagem equipado';
+ const tAt=tituloAtual();$('perfTitulo').textContent=tAt;$('perfTitulo').hidden=!tAt;
+ const meus=LOJA_TITULOS.filter(t=>(HIST.loja||[]).includes(t.id));
+ $('perfTitulos').innerHTML=`<div class="loja-item ${tAt?'':'tem'}"><div class="loja-titulo">Duelista</div><b>Sem título</b>${tAt?'<button class="btn" data-tit="t-padrao">Usar</button>':'<button class="btn" disabled>Em uso</button>'}</div>`+
+  meus.map(t=>`<div class="loja-item ${HIST.titulo===t.id?'tem':''}"><div class="loja-titulo">${esc(t.nome)}</div><b>Título</b>${HIST.titulo===t.id?'<button class="btn" disabled>Em uso</button>':`<button class="btn" data-tit="${t.id}">Usar</button>`}</div>`).join('')+
+  (meus.length<LOJA_TITULOS.length?`<div class="loja-item"><div class="loja-titulo" style="opacity:.5">+${LOJA_TITULOS.length-meus.length}</div><b>Na Loja</b><button class="btn ouro" data-ir-loja>Ver na Loja</button></div>`:'');
  const n=k=>CAPITULOS.filter(c=>HIST.v[c.deck]?.[k]).length;
  $('perfResumo').innerHTML=`<span>Fácil ${n('facil')}/7</span><span>Normal ${n('normal')}/7</span><span>Difícil ${n('dificil')}/7</span>`;
  $('perfNiveis').innerHTML='<tr><th>Chefe</th><th class="c">Fácil</th><th class="c">Normal</th><th class="c">Difícil</th></tr>'+CAPITULOS.map((c,i)=>{const r=HIST.v[c.deck]||{},livre=capLivre(i);
@@ -6790,6 +6806,7 @@ function renderPerfil(){
  $('perfPers2').innerHTML=CAPITULOS.map(c=>{const tem=HIST.v[c.deck]?.dificil,eq=HIST.pers===c.deck;
   return`<div class="pers-cartao ${tem?'':'bloq'} ${eq?'eq':''}">${tem?emblema(c):'<div class="hist-emb bloq"><span>?</span></div>'}<b>${tem?esc(c.nome):'???'}</b><small>${tem?esc(c.titulo):'Vença '+esc(c.nome)+' no Difícil'}</small>${tem?`<small class="breve">${habTxt(c)}</small>`+(eq?'<button class="btn" data-pers="">Tirar</button>':`<button class="btn" data-pers="${c.deck}">Usar</button>`):''}</div>`}).join('');
 }
+$('perfTitulos').onclick=e=>{if(e.target.closest('[data-ir-loja]')){abrirLoja('telaPerfil');return}const b=e.target.closest('[data-tit]');if(!b)return;HIST.titulo=b.dataset.tit==='t-padrao'?'':b.dataset.tit;salvarHist();renderPerfil();if(EU)try{mostrarPerfil()}catch(er){}};
 $('perfPers2').onclick=e=>{const b=e.target.closest('[data-pers]');if(!b)return;HIST.pers=b.dataset.pers;salvarHist();renderPerfil()};
 $('btnPerfil').onclick=abrirPerfil;
 $('btnVoltarPerfil').onclick=()=>{if(perfilVolta==='telaInicio'&&EU)abrirInicio();else tela('telaLogin')};
