@@ -649,8 +649,8 @@ div.fus-op{cursor:default}
 .pack-corpo{position:relative;flex:1;overflow:hidden;margin:-1px 1.5%;border-radius:6px/14px;
  background:linear-gradient(160deg,var(--a),var(--b));
  box-shadow:inset 9px 0 12px -6px rgba(0,0,0,.65),inset -9px 0 12px -6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.12)}
-.pack-arte{position:absolute;inset:14% -8% 18%;background:var(--arte) center 30%/cover no-repeat;
- -webkit-mask:radial-gradient(ellipse 62% 58% at 50% 48%,#000 55%,#0000 100%);filter:saturate(1.15) contrast(1.05)}
+.pack-arte{position:absolute;left:0;right:0;top:20%;aspect-ratio:176/160;background:var(--arte) center/100% 100% no-repeat;
+ -webkit-mask:linear-gradient(180deg,#0000,#000 14%,#000 82%,#0000),linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect;filter:saturate(1.12) contrast(1.05)}
 .pack-splash{position:absolute;inset:0;mix-blend-mode:screen;opacity:.75;
  background:radial-gradient(ellipse 40% 18% at 8% 40%,var(--r),#0000 70%),radial-gradient(ellipse 30% 14% at 95% 62%,var(--r),#0000 70%),radial-gradient(ellipse 60% 30% at 50% 108%,var(--a),#0000 70%),
  repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.07) 0 4deg,#0000 4deg 14deg)}
@@ -6813,7 +6813,7 @@ function boosterArte(t,r,cls=''){const R=RARIDADES[r],c=capaBooster(t.id,r);
   <div class="pack-crimp top"></div>
   <div class="pack-corpo"><div class="pack-arte"></div><div class="pack-splash"></div>
    <div class="pack-logo"><b><i>★</i>StarDuel</b><small>Booster</small></div>
-   <div class="pack-placa"><span>${R.nome}</span><b>${t.nome}</b></div>
+   <div class="pack-placa"><span>${R.nome}</span><b${t.nome.length>8?' style="font-size:1.32em"':''}>${t.nome}</b></div>
    <div class="pack-rodape"><i>${CARTAS_POR_BOOSTER}</i>cartas de duelo</div>
    <div class="pack-brilho"></div></div>
   <div class="pack-crimp bot"></div></div>`}
