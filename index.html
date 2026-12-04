@@ -630,15 +630,58 @@ div.fus-op{cursor:default}
 .loja-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid rgba(232,200,96,.18);border-radius:10px;background:rgba(255,255,255,.03);text-align:center}
 .loja-item.tem{border-color:rgba(232,200,96,.5)}.loja-item .btn{width:100%;justify-content:center;text-align:center}.loja-tabela table{max-width:680px}
 .loja-verso{width:96px;height:134px;border-radius:8px;background:center/100% 100% no-repeat;box-shadow:0 6px 16px rgba(0,0,0,.5)}
-.booster-linha h3{margin:14px 0 8px;font-size:16px;color:var(--ink)}
-.booster-pack{position:relative;width:110px;height:150px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;
- background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),transparent 55%),linear-gradient(160deg,var(--a),var(--b));border:2px solid var(--r);box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 0 18px rgba(0,0,0,.4);overflow:hidden}
-.booster-pack::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.05) 14px 16px)}
-.booster-pack.r3{box-shadow:0 0 18px rgba(243,197,82,.45),0 6px 16px rgba(0,0,0,.5)}.booster-pack.r2{box-shadow:0 0 14px rgba(181,123,255,.35),0 6px 16px rgba(0,0,0,.5)}
-.booster-pack::after{content:"";position:absolute;top:-60%;left:-60%;width:50%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:rotate(20deg);animation:bpBrilho 4s infinite}
-@keyframes bpBrilho{0%,70%{left:-60%}100%{left:130%}}
-.booster-pack .bp-ic{font-size:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}.booster-pack b{font:700 14px/1.1 var(--tit,serif)}.booster-pack small{font-size:11px;opacity:.8}
-.booster-pack .bp-rar{position:absolute;top:6px;left:0;right:0;font:800 10px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
+#telaLoja{align-content:start}
+.loja-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.loja-abas{position:sticky;top:12px;display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--linha);border-radius:12px;background:rgba(255,255,255,.03)}
+.loja-abas small{margin:10px 6px 2px;font:700 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute,#9a958a)}.loja-abas small:first-child{margin-top:2px}
+.loja-abas button{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);font:600 14px/1.2 Inter,sans-serif;cursor:pointer}
+.loja-abas button i{font-style:normal;width:20px;text-align:center}
+.loja-abas button:hover{background:rgba(255,255,255,.05)}
+.loja-abas button.on{border-color:var(--ouro);background:rgba(232,200,96,.1);color:#e8c860}
+.loja-conteudo .loja-tit:first-child,.loja-conteudo [data-aba-loja]>.loja-tit:first-child{margin-top:4px}
+.loja-grade.packs{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
+.pack{--w:150px;position:relative;width:var(--w);aspect-ratio:.64;display:flex;flex-direction:column;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));font-size:calc(10px*var(--k,1))}
+.pack-crimp{height:7.5%;flex:none;position:relative;z-index:3;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,rgba(0,0,0,.25) 1px 3px),linear-gradient(180deg,#d8d2c2,#8d8676 45%,#cfc8b6);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% 100%;border-radius:2px}
+.pack-crimp.top{-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/6px 51% repeat-x,linear-gradient(#000 0 0) bottom/100% 50% no-repeat}
+.pack-crimp.bot{-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/6px 51% repeat-x,linear-gradient(#000 0 0) top/100% 50% no-repeat}
+.pack-corpo{position:relative;flex:1;overflow:hidden;margin:-1px 1.5%;border-radius:6px/14px;
+ background:linear-gradient(160deg,var(--a),var(--b));
+ box-shadow:inset 9px 0 12px -6px rgba(0,0,0,.65),inset -9px 0 12px -6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.12)}
+.pack-arte{position:absolute;inset:14% -8% 18%;background:var(--arte) center 30%/cover no-repeat;
+ -webkit-mask:radial-gradient(ellipse 62% 58% at 50% 48%,#000 55%,#0000 100%);filter:saturate(1.15) contrast(1.05)}
+.pack-splash{position:absolute;inset:0;mix-blend-mode:screen;opacity:.75;
+ background:radial-gradient(ellipse 40% 18% at 8% 40%,var(--r),#0000 70%),radial-gradient(ellipse 30% 14% at 95% 62%,var(--r),#0000 70%),radial-gradient(ellipse 60% 30% at 50% 108%,var(--a),#0000 70%),
+ repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.07) 0 4deg,#0000 4deg 14deg)}
+.pack-logo{position:absolute;top:4%;left:0;right:0;text-align:center;z-index:2;line-height:1}
+.pack-logo b{display:inline-block;font:900 2.5em/1 var(--tit,serif);letter-spacing:.01em;
+ background:linear-gradient(180deg,#fff6c8 0%,#f3c552 45%,#a86c12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:.09em #2a1606;paint-order:stroke fill;filter:drop-shadow(0 .15em 0 #2a1606) drop-shadow(0 .2em .4em rgba(0,0,0,.6))}
+.pack-logo b i{font-style:normal;font-size:.8em;margin-right:.08em}
+.pack-logo small{display:block;margin:.3em auto 0;width:max-content;padding:.25em .9em;font:800 .78em/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;
+ background:linear-gradient(180deg,#8a1c22,#4a0a10);border:1px solid rgba(255,255,255,.35);border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.pack-placa{position:absolute;left:5%;right:5%;bottom:12%;z-index:2;text-align:center;padding:.55em .3em .5em;color:#fff;
+ background:linear-gradient(180deg,rgba(20,18,26,.92),rgba(6,6,10,.95));border:2px solid var(--r);
+ clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);box-shadow:0 0 12px var(--r)}
+.pack-placa span{display:block;font:800 .72em/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--r)}
+.pack-placa b{display:block;margin-top:.15em;font:900 1.7em/1 var(--tit,serif);letter-spacing:.02em;text-transform:uppercase;
+ background:linear-gradient(180deg,#fff,#d9d4c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pack-rodape{position:absolute;left:0;right:0;bottom:0;height:9%;z-index:2;display:flex;align-items:center;justify-content:center;gap:.5em;
+ font:800 .8em/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,var(--b),#000);border-top:1px solid rgba(255,255,255,.25)}
+.pack-rodape i{font-style:normal;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;border:1px solid #fff;font-size:.9em}
+.pack-brilho{position:absolute;inset:0;z-index:4;pointer-events:none;
+ background:linear-gradient(105deg,#0000 30%,rgba(255,255,255,.28) 45%,rgba(255,255,255,.05) 52%,#0000 60%) -150% 0/250% 100% no-repeat;animation:packBrilho 4.5s ease-in-out infinite}
+@keyframes packBrilho{0%,55%{background-position:-150% 0}100%{background-position:250% 0}}
+.pack.r2 .pack-corpo::after,.pack.r3 .pack-corpo::after{content:"";position:absolute;inset:0;z-index:3;mix-blend-mode:overlay;opacity:.35;pointer-events:none;
+ background:linear-gradient(125deg,#ff4d6d,#ffd166,#06d6a0,#4cc9f0,#b5179e,#ff4d6d) 0 0/300% 300%;animation:packHolo 6s linear infinite}
+.pack.r2 .pack-corpo::after{opacity:.18}
+@keyframes packHolo{to{background-position:300% 300%}}
+.pack.r3{filter:drop-shadow(0 0 10px rgba(243,197,82,.55)) drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.pack.grande{--w:220px;--k:1.47;margin:6px auto;cursor:pointer;animation:packTreme .5s .15s ease-in-out 2}
+@keyframes packTreme{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.pack.rasga .pack-crimp.top{transition:transform .5s,opacity .5s;transform:translate(30%,-80%) rotate(14deg);opacity:0}
+.pack.rasga{transition:opacity .45s .35s,transform .45s .35s;opacity:0;transform:scale(1.08)}
 .bp-chances{margin:0;font-size:11px;line-height:1.35;color:var(--mute,#9a958a);min-height:30px}
 .rar-tag{margin:2px 0 0;font:700 11px/1 Inter,sans-serif;color:var(--r);text-align:center;letter-spacing:.05em;text-transform:uppercase}
 .modal.booster-modal{width:min(820px,94vw);max-width:none;max-height:92vh;overflow-y:auto}
@@ -761,6 +804,8 @@ div.fus-op{cursor:default}
 @keyframes bafGira{to{transform:rotate(360deg)}}
 @keyframes bafBrilho{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(2.4) rotate(45deg)}}
 @media (max-width:700px){
+.loja-layout{grid-template-columns:1fr;gap:12px}.loja-abas{position:static;flex-direction:row;overflow-x:auto;padding:6px}.loja-abas small{display:none}.loja-abas button{flex:none;white-space:nowrap}.loja-grade.packs{grid-template-columns:repeat(2,minmax(0,1fr))}.loja-grade.packs .pack{--w:136px;--k:.9}
+
 .busca-faixas label{flex:1 1 100%}.busca-faixas input{flex:1}.busca-ef select{flex:1;min-width:0}
 
 .booster-carta{--cw:96px;--ch:calc(96px*1.397)}.booster-cartas{gap:10px}
@@ -921,15 +966,21 @@ div.fus-op{cursor:default}
     <div class="loja-saldo"><span>Seus pontos</span><b id="lojaPts">0</b></div>
     <button class="btn ghost" id="btnVoltarLoja">Voltar</button>
   </header>
-  <div class="loja-corpo">
+  <div class="loja-corpo loja-layout">
+    <nav class="loja-abas" id="lojaAbas"></nav>
+    <div class="loja-conteudo">
     <p class="loja-retro" id="lojaRetro" hidden></p>
-    <div class="loja-tabela" id="lojaTabela"></div>
-    <h2 class="loja-tit">Boosters</h2><p class="loja-sub">Cada booster traz 5 cartas aleatórias do tipo escolhido. Quanto mais raro o booster, maior a chance de cartas raras, mas as lendárias continuam difíceis. As cartas vão para a sua coleção e podem entrar no deck próprio.</p>
-    <div id="lojaBoosters"></div>
-    <h2 class="loja-tit">Versos de carta</h2><p class="loja-sub">Muda o verso das suas cartas no duelo.</p>
-    <div class="loja-grade" id="lojaVersos"></div>
-    <h2 class="loja-tit">Títulos</h2><p class="loja-sub">Aparece embaixo do seu nome.</p>
-    <div class="loja-grade titulos" id="lojaTitulos"></div>
+    <div data-aba-loja="booster" hidden>
+      <h2 class="loja-tit" id="lojaBoosterTit">Boosters</h2><p class="loja-sub">Cada booster traz 5 cartas aleatórias deste tipo. Quanto mais raro o booster, maior a chance de cartas raras, mas as lendárias continuam difíceis. As cartas vão para a sua coleção e podem entrar no deck próprio.</p>
+      <div id="lojaBoosters"></div>
+    </div>
+    <div data-aba-loja="versos" hidden><h2 class="loja-tit">Versos de carta</h2><p class="loja-sub">Muda o verso das suas cartas no duelo. Também dá para trocar na tela de Decks.</p>
+    <div class="loja-grade" id="lojaVersos"></div></div>
+    <div data-aba-loja="titulos" hidden><h2 class="loja-tit">Títulos</h2><p class="loja-sub">Aparece embaixo do seu nome. Também dá para trocar no Perfil.</p>
+    <div class="loja-grade titulos" id="lojaTitulos"></div></div>
+    <div data-aba-loja="pontos" hidden><h2 class="loja-tit">Como ganhar pontos</h2><p class="loja-sub">Cada vitória contra um chefe do Modo História dá pontos. Cada chefe vale o dobro do anterior.</p>
+    <div class="loja-tabela" id="lojaTabela"></div></div>
+    </div>
   </div>
 </section>
 <section class="tela" id="telaHistoria" hidden>
@@ -6740,7 +6791,7 @@ function renderLoja(){
  const pts=HIST.pts||0,tem=id=>(HIST.loja||[]).includes(id),f=n=>n.toLocaleString('pt-BR');
  $('lojaPts').textContent=f(pts);
  $('lojaRetro').hidden=!retroGanho;$('lojaRetro').textContent=`Você recebeu ${f(retroGanho)} pontos pelos chefes que já tinha vencido antes da Loja existir.`;
- renderBoosters(pts);
+ renderAbasLoja();renderBoosters(pts);
  const difs=['facil','normal','dificil'];
  $('lojaTabela').innerHTML=`<table><thead><tr><th>Chefe</th>${difs.map(d=>`<th>${DIFS[d].nome}</th>`).join('')}</tr></thead><tbody>${CAPITULOS.map((c,i)=>`<tr><td>${capLivre(i)?esc(c.nome):'???'}</td>${difs.map(d=>`<td>${f(pontosDe(i,d))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const botao=(it,equipado)=>tem(it.id)?(equipado?'<button class="btn" disabled>Em uso</button>':`<button class="btn" data-equipar="${it.id}">Usar</button>`):`<button class="btn ouro" data-comprar="${it.id}" ${pts<it.preco?'disabled':''}>${f(it.preco)} pts</button>`;
@@ -6751,14 +6802,36 @@ function renderLoja(){
  $('lojaTitulos').innerHTML=`<div class="loja-item"><div class="loja-titulo">Duelista</div><b>Sem título</b>${semT?'<button class="btn" disabled>Em uso</button>':'<button class="btn" data-equipar="t-padrao">Usar</button>'}</div>`+
   LOJA_TITULOS.map(t=>`<div class="loja-item ${tem(t.id)?'tem':''}"><div class="loja-titulo">${esc(t.nome)}</div><b>Título</b>${botao(t,HIST.titulo===t.id)}</div>`).join('');
 }
-function boosterArte(t,r){const R=RARIDADES[r];return`<div class="booster-pack r${r}" style="--a:${t.cor[0]};--b:${t.cor[1]};--r:${R.cor}"><span class="bp-rar">${R.nome}</span><span class="bp-ic">${t.icone}</span><b>${t.nome}</b><small>${CARTAS_POR_BOOSTER} cartas</small></div>`}
+const _capaCache={};
+function capaBooster(tipo,r){const k=tipo+r;if(_capaCache[k])return _capaCache[k];
+ const t=TIPOS_BOOSTER.find(x=>x.id===tipo);let pool=DB.filter(c=>t.f(c)&&ARTES_IMG[c.id]&&raridade(c)===r);
+ if(tipo==='fusao'&&pool.some(c=>c.fusao))pool=pool.filter(c=>c.fusao);
+ if(!pool.length)pool=DB.filter(c=>t.f(c)&&ARTES_IMG[c.id]);
+ pool.sort((a,b)=>(b.atk||0)-(a.atk||0)||(b.estrelas||0)-(a.estrelas||0));return _capaCache[k]=pool[0]}
+function boosterArte(t,r,cls=''){const R=RARIDADES[r],c=capaBooster(t.id,r);
+ return`<div class="pack r${r} ${cls}" style="--a:${t.cor[0]};--b:${t.cor[1]};--r:${R.cor};--arte:${c?`url(${ARTES_IMG[c.id]})`:'none'}" title="${c?'Capa: '+esc(c.nome):''}">
+  <div class="pack-crimp top"></div>
+  <div class="pack-corpo"><div class="pack-arte"></div><div class="pack-splash"></div>
+   <div class="pack-logo"><b><i>★</i>StarDuel</b><small>Booster</small></div>
+   <div class="pack-placa"><span>${R.nome}</span><b>${t.nome}</b></div>
+   <div class="pack-rodape"><i>${CARTAS_POR_BOOSTER}</i>cartas de duelo</div>
+   <div class="pack-brilho"></div></div>
+  <div class="pack-crimp bot"></div></div>`}
+let lojaAba='b-monstro';
+const ABAS_LOJA=()=>[...TIPOS_BOOSTER.map(t=>['b-'+t.id,t.icone,'Booster de '+t.nome,'Boosters']),['versos','🂠','Versos de carta','Visual'],['titulos','🏷️','Títulos','Visual'],['pontos','⭐','Como ganhar pontos','Pontos']];
+function renderAbasLoja(){
+ let grupo='';$('lojaAbas').innerHTML=ABAS_LOJA().map(([id,ic,nome,g])=>{const h=g!==grupo?`<small>${g}</small>`:'';grupo=g;return h+`<button class="${id===lojaAba?'on':''}" data-aba="${id}"><i>${ic}</i>${nome}</button>`}).join('');
+ const sec=lojaAba.startsWith('b-')?'booster':lojaAba;
+ document.querySelectorAll('[data-aba-loja]').forEach(d=>d.hidden=d.dataset.abaLoja!==sec);
+}
 function renderBoosters(pts){
- const f=n=>n.toLocaleString('pt-BR');
- $('lojaBoosters').innerHTML=TIPOS_BOOSTER.map(t=>`<div class="booster-linha"><h3>${t.icone} ${t.nome}</h3><div class="loja-grade">${RARIDADES.map((R,r)=>{const ch=chancesReais(t.id,r),pr=precoBooster(r);
+ const f=n=>n.toLocaleString('pt-BR');const tSel=TIPOS_BOOSTER.find(t=>'b-'+t.id===lojaAba)||TIPOS_BOOSTER[0];
+ $('lojaBoosterTit').textContent=`Booster de ${tSel.nome}`;
+ $('lojaBoosters').innerHTML=[tSel].map(t=>`<div class="booster-linha"><div class="loja-grade packs">${RARIDADES.map((R,r)=>{const ch=chancesReais(t.id,r),pr=precoBooster(r);
   const txt=RARIDADES.map((x,k)=>ch[k]?`${x.nome} ${Math.round(ch[k]*1000)/10}%`:'').filter(Boolean).join(' · ');
   return`<div class="loja-item">${boosterArte(t,r)}<p class="bp-chances" title="Chance de cada carta">${txt}</p><button class="btn ouro" data-booster="${t.id}:${r}" ${pts<pr?'disabled':''}>${f(pr)} pts</button></div>`}).join('')}</div></div>`).join('');
 }
-let boosterUlt=null;
+let boosterUlt=null,boosterT=0;
 function comprarBooster(tipo,r){
  const pr=precoBooster(r);if((HIST.pts||0)<pr)return;
  const cs=abrirBoosterSorteio(tipo,r);HIST.pts-=pr;HIST.cartas=HIST.cartas||{};
@@ -6767,7 +6840,10 @@ function comprarBooster(tipo,r){
  const t=TIPOS_BOOSTER.find(x=>x.id===tipo);
  $('boosterTit').textContent=`Booster de ${t.nome} · ${RARIDADES[r].nome}`;
  $('boosterSub').textContent=`Clique nas cartas para revelar. Você ainda tem ${(HIST.pts||0).toLocaleString('pt-BR')} pontos.`;
- $('boosterCartas').innerHTML=cs.map((c,i)=>{const k=raridade(c),R=RARIDADES[k];return`<button class="booster-carta r${k}" style="--r:${R.cor};--i:${i}" data-rev="${i}"><div class="bc-in"><div class="bc-verso"></div><div class="bc-frente">${cartaHTML({...c,uid:-1})}<span class="bc-rar">${R.nome}</span>${novas[i]?'<span class="bc-nova">Nova!</span>':''}</div></div></button>`}).join('');
+ const cartasHTML=cs.map((c,i)=>{const k=raridade(c),R=RARIDADES[k];return`<button class="booster-carta r${k}" style="--r:${R.cor};--i:${i}" data-rev="${i}"><div class="bc-in"><div class="bc-verso"></div><div class="bc-frente">${cartaHTML({...c,uid:-1})}<span class="bc-rar">${R.nome}</span>${novas[i]?'<span class="bc-nova">Nova!</span>':''}</div></div></button>`}).join('');
+ $('boosterCartas').innerHTML=boosterArte(t,r,'grande');clearTimeout(boosterT);
+ const abrir=()=>{clearTimeout(boosterT);const pk=$('boosterCartas').querySelector('.pack');if(!pk)return;pk.classList.add('rasga');boosterT=setTimeout(()=>{$('boosterCartas').innerHTML=cartasHTML},800)};
+ $('boosterCartas').querySelector('.pack').onclick=abrir;boosterT=setTimeout(abrir,1300);
  $('btnBoosterOutro').disabled=(HIST.pts||0)<pr;$('btnBoosterOutro').textContent=`Abrir outro (${pr.toLocaleString('pt-BR')} pts)`;
  $('ovBooster').hidden=false;
 }
@@ -6776,6 +6852,7 @@ $('btnBoosterTodas').onclick=()=>document.querySelectorAll('#boosterCartas .boos
 $('btnBoosterFechar').onclick=()=>{$('ovBooster').hidden=true};
 $('btnBoosterOutro').onclick=()=>{if(boosterUlt)comprarBooster(...boosterUlt)};
 $('telaLoja').onclick=e=>{
+ const ab=e.target.closest('[data-aba]');if(ab){lojaAba=ab.dataset.aba;renderLoja();return}
  const bo=e.target.closest('[data-booster]');if(bo){const [t,r]=bo.dataset.booster.split(':');comprarBooster(t,+r);return}
  const c=e.target.closest('[data-comprar]'),q=e.target.closest('[data-equipar]');
  if(c){const id=c.dataset.comprar,it=[...LOJA_VERSOS,...LOJA_TITULOS].find(x=>x.id===id);if(!it||(HIST.loja||[]).includes(id)||(HIST.pts||0)<it.preco)return;
