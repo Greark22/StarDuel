@@ -4366,79 +4366,126 @@ function montarLeviata(T,cena){
  };
 }
 
-/* ---------- Colosso do Eclipse: o sol é eclipsado, templo em ruínas, ergue-se do chão e o núcleo do peito acende ---------- */
+/* ---------- Colosso do Eclipse (v2): o eclipse fecha, pedras do templo flutuam e se encaixam no colosso, o raio do eclipse acende o núcleo e ele golpeia o chão ---------- */
 function montarColosso(T,cena){
  const K=kit3D(T,cena),{toon,basic,malha,grupo,ease,eOut,lerp,fase}=K;
- const placas=K.tex(16,16,(g,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=(x%8===0||y%8===0)?'#140a20':((x+y)%5?'#2e2040':'#3a2a52');g.fillRect(x,y,1,1)}});
- const M={arm:toon(0xffffff,{map:placas}),armE:toon(0x1e1430),ouro:toon(0xe8b840),roxo:toon(0x6a3aa0),visor:basic(0xffcf5a),nucleo:basic(0x000000),aroN:basic(0xffd870),
-  pedra:toon(0xffffff,{map:K.tex(32,32,K.ruido(['#3a3040','#443a4c','#30283a','#4c4256']))}),piso:toon(0xffffff,{map:K.tex(32,32,(g,w,h)=>{K.ruido(['#2a2232','#30283a','#262030'])(g,w,h);g.fillStyle='#16121c';for(let i=0;i<w;i+=8){g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}},10)}),
-  sol:basic(0xfff2b0),corona:chamaMat(T,0xffc860,.5),lua:basic(0x05030a),halo:chamaMat(T,0xffd870,.7)};
- const co=new T.Group();cena.add(co);
- const quadril=grupo(co,0,2.3,0);
- const tronco=grupo(quadril);
- const tor=malha(new T.BoxGeometry(2.2,1.9,1.3),M.arm);tor.position.y=1.2;tronco.add(tor);
- const cint=malha(new T.BoxGeometry(1.7,.5,1.1),M.armE);cint.position.y=.1;tronco.add(cint);
- const nuc=grupo(tronco,0,1.3,.68);const aroNuc=new T.Mesh(new T.TorusGeometry(.42,.09,6,18),M.ouro);nuc.add(aroNuc);
- const disco=new T.Mesh(new T.CircleGeometry(.36,18),M.nucleo);disco.position.z=.02;nuc.add(disco);
- const brilhoNuc=new T.Mesh(new T.RingGeometry(.36,.62,20),chamaMat(T,0xffd870,0));brilhoNuc.position.z=.03;nuc.add(brilhoNuc);
- const luzNuc=new T.PointLight(0xffc860,0,8);luzNuc.position.z=.6;nuc.add(luzNuc);
- const cab=grupo(tronco,0,2.45,.1);
- const elmo=malha(new T.BoxGeometry(.8,.8,.85),M.arm);cab.add(elmo);
- const visor=new T.Mesh(new T.BoxGeometry(.6,.1,.05),M.visor);visor.position.set(0,.02,.44);cab.add(visor);
- for(const s of[-1,1]){const c=malha(new T.ConeGeometry(.12,.8,5),M.ouro);c.position.set(s*.42,.45,0);c.rotation.z=-s*.5;cab.add(c)}
- const coroa=grupo(cab,0,.2,-.6);const aureola=new T.Mesh(new T.TorusGeometry(1.1,.07,6,28),M.halo);coroa.add(aureola);
- const raiosC=[];for(let i=0;i<12;i++){const r=new T.Mesh(new T.BoxGeometry(.08,.6,.05),M.halo);const a=i/12*6.28;r.position.set(Math.cos(a)*1.45,Math.sin(a)*1.45,0);r.rotation.z=a-Math.PI/2;coroa.add(r);raiosC.push(r)}
- const bracos=[];
- for(const s of[-1,1]){const omb=grupo(tronco,s*1.4,1.85,0);const ombreira=malha(new T.BoxGeometry(.9,.6,1),M.roxo);ombreira.position.y=.1;omb.add(ombreira);
-  for(let k=0;k<3;k++){const e=malha(new T.ConeGeometry(.1,.45,4),M.ouro);e.position.set(s*(.1+k*.2),.55,-.1+k*.1);omb.add(e)}
-  const ba=malha(new T.BoxGeometry(.6,1.2,.6),M.arm);ba.position.y=-.7;omb.add(ba);
-  const cot=grupo(omb,0,-1.35,0);const ab=malha(new T.BoxGeometry(.7,1.1,.7),M.armE);ab.position.y=-.5;cot.add(ab);
-  const punho=malha(new T.BoxGeometry(.75,.6,.7),M.arm);punho.position.y=-1.25;cot.add(punho);
-  const faixa=new T.Mesh(new T.BoxGeometry(.72,.08,.72),M.ouro);faixa.position.y=-.8;cot.add(faixa);bracos.push({omb,cot,s})}
- const pernas=[];for(const s of[-1,1]){const p=grupo(quadril,s*.6,0,0);const coxa=malha(new T.BoxGeometry(.75,1.1,.8),M.arm);coxa.position.y=-.55;p.add(coxa);
-  const joe=grupo(p,0,-1.15,0);const can=malha(new T.BoxGeometry(.65,1,.7),M.armE);can.position.y=-.5;joe.add(can);const pe=malha(new T.BoxGeometry(.8,.25,1.1),M.arm);pe.position.set(0,-1.05,.15);joe.add(pe);
-  const jo=malha(new T.BoxGeometry(.5,.35,.3),M.ouro);jo.position.set(0,0,.4);joe.add(jo);pernas.push({p,joe})}
- // cenário: templo em ruínas sob o eclipse
+ const pedraT=K.tex(16,16,(g,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=(x*7+y*13+(x>>2)*5)%11;g.fillStyle=v<4?'#3a3048':v<7?'#443a54':v<9?'#2e263c':'#50466a';g.fillRect(x,y,1,1)}
+  g.fillStyle='#ffcf5a';for(const [x0,y0,dx,dy,n] of [[2,1,1,1,5],[9,8,1,-1,4],[12,3,0,1,6]])for(let i=0;i<n;i++)g.fillRect(x0+dx*i,y0+dy*i+(i%2),1,1)});
+ const M={pedra:toon(0xffffff,{map:pedraT}),pedraE:toon(0xffffff,{map:pelagemPx(K,['#28202f','#2e2636','#241c2a','#342a3e'])}),ouro:toon(0xe8b840,{emissive:0x3a2400}),
+  roxo:toon(0x5a2a90,{emissive:0x14062a}),visor:basic(0xffcf5a),nucleo:basic(0x000000),halo:chamaMat(T,0xffd870,.75),
+  piso:toon(0xffffff,{map:K.tex(32,32,(g,w,h)=>{K.ruido(['#2a2232','#30283a','#262030'])(g,w,h);g.fillStyle='#16121c';for(let i=0;i<w;i+=8){g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}},10)}),
+  ruina:toon(0xffffff,{map:K.tex(32,32,K.ruido(['#3a3040','#443a4c','#30283a','#4c4256']))}),sol:basic(0xfff2b0),lua:basic(0x05030a)};
+ // ---- colosso: cada peça guarda o lugar final para o encaixe
+ const pecas=[];const peca=(pai,geo,mat,x,y,z,c=1.05)=>{const m=malha(geo,mat,c);m.position.set(x,y,z);pai.add(m);
+  pecas.push({m,alvo:m.position.clone(),rot:m.rotation.clone(),off:new T.Vector3(rnd(-7,7),rnd(2,9),rnd(-6,4)),gir:new T.Vector3(rnd(-4,4),rnd(-4,4),rnd(-4,4)),atraso:rnd(0,.9)});return m};
+ const co=grupo(cena,0,0,0),quadril=grupo(co,0,2.6,0),tronco=grupo(quadril,0,.2,0);
+ peca(tronco,new T.BoxGeometry(1.5,.7,1.1),M.pedraE,0,.15,0);
+ const peito=peca(tronco,new T.DodecahedronGeometry(1.35,0),M.pedra,0,1.55,0);peito.scale.set(1.25,1.0,.8);
+ peca(tronco,new T.BoxGeometry(1.1,.5,.9),M.pedra,0,.65,.05);
+ for(const s of[-1,1]){const c=peca(tronco,new T.BoxGeometry(.5,.9,.3),M.pedraE,s*.55,.75,.5);c.rotation.z=s*.15}
+ // núcleo do eclipse no peito
+ const nuc=grupo(tronco,0,1.6,1.05);const disco=new T.Mesh(new T.CircleGeometry(.42,22),M.nucleo);nuc.add(disco);
+ const aro=new T.Mesh(new T.TorusGeometry(.46,.07,6,22),M.ouro);nuc.add(aro);
+ const corN=new T.Mesh(new T.RingGeometry(.46,.85,22),chamaMat(T,0xffd870,0));corN.position.z=-.01;nuc.add(corN);
+ const raiosN=[];for(let i=0;i<10;i++){const r=new T.Mesh(new T.BoxGeometry(.06,.35,.02),chamaMat(T,0xffe8a0,0));const a=i/10*6.283;r.position.set(Math.cos(a)*.75,Math.sin(a)*.75,0);r.rotation.z=a-Math.PI/2;nuc.add(r);raiosN.push(r)}
+ const luzNuc=new T.PointLight(0xffc860,0,10);luzNuc.position.z=.7;nuc.add(luzNuc);
+ // cabeça com elmo de lua crescente
+ const pesc=grupo(tronco,0,2.55,.05);peca(pesc,new T.CylinderGeometry(.3,.38,.35,7),M.pedraE,0,.1,0);
+ const cab=grupo(pesc,0,.6,.05);peca(cab,new T.BoxGeometry(.75,.7,.75),M.pedra,0,0,0);
+ const visor=new T.Mesh(new T.BoxGeometry(.56,.09,.05),M.visor);visor.position.set(0,.02,.39);cab.add(visor);
+ const cres=new T.Mesh(new T.TorusGeometry(.62,.1,6,20,Math.PI*1.25),M.ouro);cres.rotation.z=-Math.PI*.12;cres.position.set(0,.35,-.1);cab.add(cres);
+ for(const s of[-1,1]){const c=peca(cab,new T.ConeGeometry(.1,.7,5),M.ouro,s*.45,.45,-.05,1.06);c.rotation.z=-s*.55}
+ // braços: ombreiras de crescente, antebraços e punhos enormes, anéis de pedra girando
+ const bracos=[];for(const s of[-1,1]){const omb=grupo(tronco,s*1.75,2.1,0);
+  const om=peca(omb,new T.DodecahedronGeometry(.62,0),M.roxo,0,.1,0);om.scale.set(1.15,.85,1.1);
+  for(let k=0;k<3;k++){const e=peca(omb,new T.ConeGeometry(.12,.55,4),M.ouro,s*(.05+k*.25),.6-k*.05,-.15+k*.15,1.06);e.rotation.z=-s*(.3+k*.2)}
+  peca(omb,new T.BoxGeometry(.55,1.1,.55),M.pedraE,0,-.7,0);
+  const cot=grupo(omb,0,-1.3,0);peca(cot,new T.DodecahedronGeometry(.5,0),M.pedra,0,-.35,0).scale.set(1,1.4,1);
+  const punho=peca(cot,new T.BoxGeometry(1.0,.85,.95),M.pedra,0,-1.25,0);
+  const anel=grupo(cot,0,-.6,0);const an=new T.Mesh(new T.TorusGeometry(.75,.06,5,24),M.ouro);an.rotation.x=Math.PI/2;anel.add(an);
+  const blocos=[];for(let k=0;k<4;k++){const b=malha(new T.BoxGeometry(.22,.22,.22),M.pedra,1.06);const a=k/4*6.283;b.position.set(Math.cos(a)*.75,0,Math.sin(a)*.75);anel.add(b);blocos.push(b)}
+  bracos.push({omb,cot,anel,punho,s})}
+ const pernas=[];for(const s of[-1,1]){const p=grupo(quadril,s*.7,0,0);peca(p,new T.BoxGeometry(.8,1.2,.85),M.pedra,0,-.55,0);
+  const j=grupo(p,0,-1.2,0);peca(j,new T.DodecahedronGeometry(.38,0),M.ouro,0,0,.25);peca(j,new T.BoxGeometry(.7,1.05,.75),M.pedraE,0,-.55,0);
+  const pe=peca(j,new T.BoxGeometry(.95,.3,1.2),M.pedra,0,-1.15,.15);pernas.push({p,j})}
+ // auréola de raios atrás da cabeça
+ const coroa=grupo(tronco,0,2.95,-.8);const aureola=new T.Mesh(new T.TorusGeometry(1.25,.07,6,32),M.halo);coroa.add(aureola);
+ const raiosC=[];for(let i=0;i<14;i++){const r=new T.Mesh(new T.ConeGeometry(.09,.7,4),M.halo);const a=i/14*6.283;r.position.set(Math.cos(a)*1.65,Math.sin(a)*1.65,0);r.rotation.z=a-Math.PI/2;coroa.add(r);raiosC.push(r)}
+ // ---- cenário: templo em ruínas sob o eclipse
  const cen=new T.Group();cena.add(cen);
- cena.add(K.ceu(['#030108','#08041a','#120828','#1c0c38','#2a1048','#3a1650','#3a1650']));
+ const ceu=K.ceu(['#030108','#08041a','#120828','#1c0c38','#2a1048','#3a1650','#3a1650']);cena.add(ceu);
+ const est=K.particulas(260,0xd8c8ff,[-50,50,8,40,-60,-20],[0,.02],{op:.85});
  const piso=new T.Mesh(new T.PlaneGeometry(120,120),M.piso);piso.rotation.x=-Math.PI/2;cen.add(piso);
- for(let i=0;i<12;i++){const a=i/12*6.28;if(Math.sin(a)>.35)continue;const h=rnd(1.5,7);const x=Math.cos(a)*8,z=Math.sin(a)*8-3;
-  const c=malha(new T.CylinderGeometry(.55,.6,h,8),M.pedra,1.03);c.position.set(x,h/2,z);c.rotation.z=rnd(-.08,.08);cen.add(c)}
- for(let i=0;i<10;i++){const b=malha(new T.BoxGeometry(rnd(.5,1.4),rnd(.3,.7),rnd(.5,1.2)),M.pedra,1.04);const a=rnd(0,6.28),r=rnd(3.5,7);b.position.set(Math.cos(a)*r,.2,Math.sin(a)*r-1);b.rotation.y=rnd(0,3);cen.add(b)}
- const ceuSol=new T.Group();ceuSol.position.set(0,15,-48);cena.add(ceuSol);
- const sol=new T.Mesh(new T.CircleGeometry(5,28),M.sol);ceuSol.add(sol);
- const corona=new T.Mesh(new T.RingGeometry(5,9,28),M.corona);corona.position.z=-.1;ceuSol.add(corona);
- const lua=new T.Mesh(new T.CircleGeometry(5.05,28),M.lua);lua.position.z=.1;ceuSol.add(lua);
+ const colunas=[];for(let i=0;i<14;i++){const a=Math.PI*(.05+i*.065)+Math.PI;const h=rnd(2,8);const x=Math.cos(a)*9,z=Math.sin(a)*9+1;
+  const c=malha(new T.CylinderGeometry(.6,.65,h,8),M.ruina,1.03);c.position.set(x,h/2,z);c.rotation.z=rnd(-.06,.06);cen.add(c);
+  const cap=malha(new T.BoxGeometry(1.6,.35,1.6),M.ruina,1.03);cap.position.set(x,h+.17,z);cen.add(cap);colunas.push(c)}
+ const arco=malha(new T.TorusGeometry(4.5,.55,6,18,Math.PI),M.ruina,1.02);arco.position.set(0,0,-10);cen.add(arco);
+ // pedras flutuantes que orbitam
+ const orb=[];for(let i=0;i<16;i++){const b=malha(new T.DodecahedronGeometry(rnd(.2,.55),0),i%4?M.ruina:M.roxo,1.06);cen.add(b);orb.push({b,a:rnd(0,6.28),r:rnd(4.5,8),y:rnd(1,6),v:rnd(.2,.5)})}
+ const ceuSol=new T.Group();ceuSol.position.set(0,16,-48);cena.add(ceuSol);
+ const sol=new T.Mesh(new T.CircleGeometry(5,30),M.sol);ceuSol.add(sol);
+ const corona=new T.Mesh(new T.RingGeometry(5,9.5,30),chamaMat(T,0xffc860,.5));corona.position.z=-.1;ceuSol.add(corona);
+ const coronaR=[];for(let i=0;i<16;i++){const r=new T.Mesh(new T.ConeGeometry(.5,4,4),chamaMat(T,0xffe0a0,.5));const a=i/16*6.283;r.position.set(Math.cos(a)*8,Math.sin(a)*8,-.2);r.rotation.z=a-Math.PI/2;ceuSol.add(r);coronaR.push(r)}
+ const lua=new T.Mesh(new T.CircleGeometry(5.05,30),M.lua);lua.position.z=.1;ceuSol.add(lua);
+ const anelD=new T.Mesh(new T.CircleGeometry(.9,12),basic(0xffffff));anelD.position.set(4.2,2.6,.15);ceuSol.add(anelD);
+ const feixe=new T.Mesh(new T.CylinderGeometry(.5,1.6,1,12,1,true),chamaMat(T,0xffd870,0));feixe.material.side=T.DoubleSide;cena.add(feixe);
  const poeira=K.particulas(140,0xc89aff,[-12,12,0,10,-12,6],[.2,.7],{tam:2,op:.7});cen.add(poeira);
- K.destrocos([M.pedra,M.piso],90,.12,.4);const onda=K.anel(0xffd870);
+ const fendas=[];for(let i=0;i<10;i++){const f=new T.Mesh(new T.PlaneGeometry(.35,1),chamaMat(T,0xffc860,0));f.rotation.x=-Math.PI/2;const a=i/10*6.283;f.rotation.z=-a+Math.PI/2;f.position.set(Math.cos(a)*1.5,.04,Math.sin(a)*1.5+1.6);cena.add(f);fendas.push({f,a})}
+ const brilho=jato3D(T,cena,160,[0xffe8a0,0xffc860,0xffffff,0xb08aff],{tam:[.1,.25],cresce:1.5,vida:.8});
+ K.destrocos([M.ruina,M.piso,M.roxo],90,.12,.4);const onda=K.anel(0xffd870);
  const luz=luzes3D(T,cena,0x4a3a6a,0xffe0b0,[0,10,-6]);const frente=new T.DirectionalLight(0x9a7ad8,0);frente.position.set(3,6,9);cena.add(frente);
- cena.fog=new T.Fog(0x140a22,15,60);
- let rompe=false,acende=false;
+ cena.fog=new T.Fog(0x140a22,18,70);
+ const A={ajo:1,ergue:0,soco:0,abre:0,cab:0},B={...A};
+ let e1=false,e2=false,e3=false;const V=new T.Vector3(),P0=new T.Vector3();
  return function(t,dt,cam,fx){
-  const intro=t<1.8;cen.visible=!intro;co.visible=t>3.35;
-  const L=intro?0:ease(fase(t,1.8,2.4));luz(L,.5,.8);frente.intensity=.6*L;
-  // eclipse: a lua desliza sobre o sol
-  const ecl=ease(fase(t,.1,1.5));lua.position.x=lerp(-10,0,ecl);M.sol.color.setScalar(1);corona.material.opacity=lerp(.15,.7,ecl);corona.scale.setScalar(1+Math.sin(t*3)*.03+ecl*.15);
-  const sobe=eOut(fase(t,3.4,4.4)),ergue=ease(fase(t,4.4,5.2)),pose=ease(fase(t,5.8,6.5));
-  co.position.y=lerp(-6.5,0,sobe);
-  if(t>3.4&&!rompe){rompe=true;K.explodir(0,0,0,90,13,2.6);fx.tremer(.7,.5)}
-  if(t>5.15&&!acende){acende=true;fx.flash('rgba(255,215,120,.6)',.5);fx.tremer(.3,.25)}
-  onda.material.opacity=t>3.4?Math.max(0,1-fase(t,3.4,4.3)):0;onda.scale.setScalar(1+fase(t,3.4,4.3)*15);
-  // ajoelhado -> de pé
-  const joelho=1-ergue;quadril.position.y=2.3-joelho*1.05;tronco.rotation.x=joelho*.45-pose*.06;
-  pernas[0].p.rotation.x=-joelho*1.3;pernas[0].joe.rotation.x=joelho*1.6;pernas[1].p.rotation.x=joelho*.3;pernas[1].joe.rotation.x=joelho*1.4;
-  cab.rotation.x=joelho*.4-pose*.15;
-  bracos.forEach(({omb,cot,s})=>{omb.rotation.z=s*(.15+pose*1.25);omb.rotation.x=-joelho*.6;cot.rotation.x=-joelho*.4-pose*.5;cot.rotation.z=s*pose*.4});
-  co.rotation.y=-.3*pose;
-  const n=fase(t,5.15,5.5);brilhoNuc.material.opacity=n*(.7+Math.sin(t*6)*.2);luzNuc.intensity=n*2.5;aroNuc.rotation.z=t*.8;
-  M.visor.color.setHex(t>5.15?0xfff2b0:0x8a6a30);
-  coroa.visible=pose>0;coroa.scale.setScalar(pose);coroa.rotation.z=t*.5;
+  const intro=t<1.8;cen.visible=!intro;
+  const L=intro?.15:ease(fase(t,1.8,2.4));luz(L,.5,.8);frente.intensity=.6*L;
+  const ecl=ease(fase(t,.1,1.45));lua.position.x=lerp(-10.5,0,ecl);corona.material.opacity=lerp(.12,.75,ecl);corona.scale.setScalar(1+Math.sin(t*3)*.03+ecl*.2);
+  anelD.visible=t>1.35&&t<1.75;anelD.position.x=lerp(4.6,3.2,fase(t,1.35,1.75));
+  coronaR.forEach((r,i)=>{r.material.opacity=ecl*(.35+.25*Math.sin(t*4+i));r.scale.y=.8+Math.sin(t*3+i*1.3)*.25});ceuSol.rotation.z=t*.05;
+  // encaixe das peças (2.0 a 3.8)
+  co.visible=t>1.9;
+  pecas.forEach(pc=>{const k=eOut(fase(t,2.0+pc.atraso,3.0+pc.atraso*.9));const f=1-k;pc.m.position.copy(pc.alvo).addScaledVector(pc.off,f);
+   pc.m.rotation.set(pc.rot.x+pc.gir.x*f,pc.rot.y+pc.gir.y*f,pc.rot.z+pc.gir.z*f);pc.m.visible=t>1.9+pc.atraso*.3});
+  const encaixe=t>3.9;bracos.forEach(b=>{b.anel.visible=encaixe;b.anel.rotation.y=t*2*b.s;b.anel.scale.setScalar(encaixe?Math.min(1,(t-3.9)*3):.01)});
+  if(t>3.9&&!e1){e1=true;fx.tremer(.5,.35);fx.flash('rgba(200,160,255,.45)',.4)}
+  // poses
+  if(t<4.0)Object.assign(B,{ajo:1,ergue:0,soco:0,abre:0,cab:.3});
+  else if(t<4.4)Object.assign(B,{ajo:0,ergue:0,soco:0,abre:0,cab:0});
+  else if(t<5.0)Object.assign(B,{ajo:0,ergue:1,soco:0,abre:0,cab:-.5});
+  else if(t<5.6)Object.assign(B,{ajo:t<5.25?0:.55,ergue:0,soco:1,abre:0,cab:.2});
+  else Object.assign(B,{ajo:0,ergue:0,soco:0,abre:1,cab:-.12});
+  const kS=1-Math.exp(-dt*(t>5.0&&t<5.3?14:6));for(const k in A)A[k]+=(B[k]-A[k])*kS;
+  const j=A.ajo;quadril.position.y=2.6-j*1.15;tronco.rotation.x=j*.4;
+  pernas[0].p.rotation.x=-j*1.35;pernas[0].j.rotation.x=j*1.65;pernas[1].p.rotation.x=j*.35;pernas[1].j.rotation.x=j*1.5;
+  cab.rotation.x=A.cab;
+  const [bE,bD]=bracos;
+  bD.omb.rotation.set(-A.ergue*2.9-A.soco*.4,0,bD.s*(.15+A.abre*1.15));bD.cot.rotation.set(-A.ergue*.2-A.soco*.3,0,bD.s*A.abre*.35);
+  bE.omb.rotation.set(-A.soco*1.4-j*.5,0,bE.s*(.15+A.abre*1.15));bE.cot.rotation.set(-A.soco*.5,0,bE.s*A.abre*.35);
+  co.rotation.y=-.35*A.abre;
+  // raio do eclipse acende o núcleo
+  co.updateMatrixWorld(true);nuc.getWorldPosition(P0);
+  const fk=t>4.5&&t<5.15?Math.sin(fase(t,4.5,5.15)*Math.PI):0;feixe.material.opacity=fk*.6;
+  if(fk>0){const topo=new T.Vector3(0,16,-48);const meio=topo.clone().add(P0).multiplyScalar(.5);feixe.position.copy(meio);const d=topo.clone().sub(P0);feixe.scale.set(1,d.length(),1);feixe.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
+  if(t>4.6&&!e2){e2=true;fx.flash('rgba(255,225,150,.55)',.5);fx.tremer(.25,.2)}
+  const n=fase(t,4.7,5.0);corN.material.opacity=n*(.7+Math.sin(t*6)*.2);raiosN.forEach((r,i)=>{r.material.opacity=n*(.6+.3*Math.sin(t*8+i))});luzNuc.intensity=n*3;aro.rotation.z=t;
+  M.visor.color.setHex(t>4.7?0xfff2b0:0x8a6a30);
+  // soco no chão
+  if(t>5.28&&!e3){e3=true;K.explodir(0,0,1.6,80,11,2);fx.tremer(.8,.55);fx.flash('rgba(255,210,120,.5)',.4);for(let k=0;k<40;k++){const a=rnd(0,6.283);brilho.soltar(V.set(Math.cos(a)*1.2,.2,Math.sin(a)*1.2+1.6),new T.Vector3(Math.cos(a)*6,rnd(1,4),Math.sin(a)*6),.3)}}
+  fendas.forEach(({f,a},i)=>{const k=fase(t,5.28,5.6);f.material.opacity=t>5.28?Math.max(0,1-fase(t,6.6,8))*.9:0;f.scale.set(1,1+k*5,1);f.position.set(Math.cos(a)*(1+k*2.6),.04,Math.sin(a)*(1+k*2.6)+1.6)});
+  onda.material.opacity=t>5.28?Math.max(0,1-fase(t,5.28,6.2)):0;onda.position.z=1.6;onda.scale.setScalar(1+fase(t,5.28,6.2)*14);
+  if(t>4.7&&Math.random()<.5)brilho.soltar(V.copy(P0),new T.Vector3(rnd(-1,1),rnd(.5,2),rnd(-.2,1.5)),.2);
+  brilho.atualizar(dt);
+  coroa.visible=t>5.6;coroa.scale.setScalar(ease(fase(t,5.6,6.3)));coroa.rotation.z=t*.4;
+  orb.forEach(o=>{const a=o.a+t*o.v;const sob=t<4?fase(t,1.9,3.0):1;o.b.position.set(Math.cos(a)*o.r,o.y*sob+Math.sin(t*1.3+o.a)*.3,Math.sin(a)*o.r);o.b.rotation.set(t*o.v,t,0)});
   K.atualizar(dt);
-  if(intro){const k=ease(fase(t,0,1.8));cam.position.set(0,lerp(12,13,k),lerp(-28,-26,k));cam.lookAt(0,15,-48)}
-  else camPadrao(K,t,cam,{s:1.4,yc:3.8,yPose:1.8,rPose:10.5,lado:2})
+  // câmera
+  if(intro){const k=ease(fase(t,0,1.8));cam.position.set(0,lerp(12,13,k),lerp(-28,-26,k));cam.lookAt(0,16,-48)}
+  else if(t<3.9){const k=ease(fase(t,1.8,3.9));const a=lerp(-.7,-.2,k),r=lerp(17,14,k);cam.position.set(Math.sin(a)*r,lerp(6,4.5,k),Math.cos(a)*r);cam.lookAt(0,lerp(4,3,k),0)}
+  else if(t<5.6){const k=ease(fase(t,3.9,5.6));const a=lerp(-.2,.35,k),r=lerp(14,9.5*1.4,k);cam.position.set(Math.sin(a)*r,lerp(4.5,2.6*1.4,k),Math.cos(a)*r);cam.lookAt(0,lerp(3,3.8,k),0)}
+  else camPadrao(K,t,cam,{s:1.4,yc:3.8,yPose:1.8,rPose:10.5,lado:2});
  };
 }
-
 /* ==== FIM CENAS SOMBRAS ==== */
 /* ==== CENAS AREIAS ==== */
 /* ---------- Reino das Areias: cenário comum e peças ---------- */
