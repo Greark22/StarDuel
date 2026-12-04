@@ -552,7 +552,9 @@ blockquote{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--ouro);b
 .selo.nao{color:var(--mut);border:1px solid var(--linha2)}
 .pers-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .pers-cartao{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 12px;border-radius:10px;border:1px solid var(--linha);background:var(--bg2)}
-.pers-cartao.bloq{opacity:.5}
+.pers-cartao.bloq{opacity:.85}
+.hist-emb.trancado{position:relative;filter:grayscale(.45) brightness(.85);overflow:visible}
+.hist-emb.trancado::after{content:"🔒";position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;display:grid;place-items:center;font-size:13px;border-radius:50%;background:#14161c;border:1px solid var(--linha2,#555);box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .pers-cartao.eq{border-color:var(--ouro)}
 .pers-cartao .hist-emb{width:72px;height:72px;font-size:34px}
 .pers-cartao b{font:700 17px var(--tit)}
@@ -6736,7 +6738,7 @@ function renderHistoria(){
   <p class="hist-deck">Você vai duelar com o deck <b>${esc(nomeDeck(meu))}</b>. <button class="link" id="histTrocar">Trocar de deck</button></p>`
   :`<div class="hist-chefe">${'<div class="hist-emb bloq grande"><span>🔒</span></div>'}<div><small>Capítulo ${histVendo+1}</small><h2>Bloqueado</h2><p>Vença ${esc(CAPITULOS[histVendo-1].nome)} no capítulo anterior para enfrentar este chefe e liberar o deck ${esc(DECKS[c.deck].nome)}.</p></div></div>`;
  $('histPers').innerHTML=CAPITULOS.map(c=>{const tem=HIST.v[c.deck]?.dificil,eq=HIST.pers===c.deck;
-  return`<div class="hist-pers ${tem?'':'bloq'} ${eq?'eq':''}">${tem?emblema(c):'<div class="hist-emb bloq"><span>?</span></div>'}<div><b>${tem?esc(c.nome):'???'}</b><small>${tem?esc(c.titulo):'Vença '+esc(c.nome)+' no Difícil'}</small>${tem?`<small class="emb-breve">${habTxt(c)}</small>`:''}</div>${tem?(eq?'<button class="btn" data-pers="">Tirar</button>':`<button class="btn" data-pers="${c.deck}">Usar</button>`):''}</div>`}).join('');
+  return`<div class="hist-pers ${tem?'':'bloq'} ${eq?'eq':''}">${tem?emblema(c):emblema(c,'trancado')}<div><b>${esc(c.nome)}</b><small>${tem?esc(c.titulo):'🔒 Vença '+esc(c.nome)+' no Difícil'}</small>${tem?`<small class="emb-breve">${habTxt(c)}</small>`:''}</div>${tem?(eq?'<button class="btn" data-pers="">Tirar</button>':`<button class="btn" data-pers="${c.deck}">Usar</button>`):''}</div>`}).join('');
 }
 $('histCaps').onclick=e=>{const b=e.target.closest('[data-cap]');if(b){histVendo=+b.dataset.cap;renderHistoria()}};
 $('histVer').onclick=e=>{
@@ -6885,7 +6887,7 @@ function renderPerfil(){
   const selo=k=>r[k]?'<span class="selo ok">Vencido</span>':'<span class="selo nao">—</span>';
   return`<tr><td><div class="chefe">${livre?emblema(c):'<div class="hist-emb bloq"><span>🔒</span></div>'}<div><b>${livre?esc(c.nome):'Bloqueado'}</b><small>${c.tutorial?'Tutorial':'Capítulo '+(i+1)} · ${esc(DECKS[c.deck].nome)}</small></div></div></td><td class="c">${selo('facil')}</td><td class="c">${selo('normal')}</td><td class="c">${selo('dificil')}</td></tr>`}).join('');
  $('perfPers2').innerHTML=CAPITULOS.map(c=>{const tem=HIST.v[c.deck]?.dificil,eq=HIST.pers===c.deck;
-  return`<div class="pers-cartao ${tem?'':'bloq'} ${eq?'eq':''}">${tem?emblema(c):'<div class="hist-emb bloq"><span>?</span></div>'}<b>${tem?esc(c.nome):'???'}</b><small>${tem?esc(c.titulo):'Vença '+esc(c.nome)+' no Difícil'}</small>${tem?`<small class="breve">${habTxt(c)}</small>`+(eq?'<button class="btn" data-pers="">Tirar</button>':`<button class="btn" data-pers="${c.deck}">Usar</button>`):''}</div>`}).join('');
+  return`<div class="pers-cartao ${tem?'':'bloq'} ${eq?'eq':''}">${tem?emblema(c):emblema(c,'trancado')}<b>${esc(c.nome)}</b><small>${tem?esc(c.titulo):'🔒 Vença '+esc(c.nome)+' no Difícil'}</small>${tem?`<small class="breve">${habTxt(c)}</small>`+(eq?'<button class="btn" data-pers="">Tirar</button>':`<button class="btn" data-pers="${c.deck}">Usar</button>`):''}</div>`}).join('');
 }
 $('perfTitulos').onclick=e=>{if(e.target.closest('[data-ir-loja]')){abrirLoja('telaPerfil');return}const b=e.target.closest('[data-tit]');if(!b)return;HIST.titulo=b.dataset.tit==='t-padrao'?'':b.dataset.tit;salvarHist();renderPerfil();if(EU)try{mostrarPerfil()}catch(er){}};
 $('perfPers2').onclick=e=>{const b=e.target.closest('[data-pers]');if(!b)return;HIST.pers=b.dataset.pers;salvarHist();renderPerfil()};
