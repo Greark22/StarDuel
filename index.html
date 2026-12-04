@@ -3111,78 +3111,200 @@ function montarLobisomem(T,cena){
  };
 }
 
-/* ---------- Mago das Runas: círculo de runas, ruínas mágicas, surge num pilar de luz e conjura ---------- */
+/* ---------- figura de manto (mago, xamã): torso, cabeça com rosto, braços articulados com mangas largas ---------- */
+function torno3D(T,pts,seg,mat){const g=new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),seg);const m=new T.Mesh(g,mat);const o=new T.Mesh(g,new T.MeshBasicMaterial({color:0x0b0606,side:T.BackSide}));o.scale.set(1.04,1.01,1.04);m.add(o);return m}
+function figuraManto(K,T,pai,M,{L=1,robe=true}={}){
+ const {malha,grupo}=K;const g=grupo(pai);
+ let saia=null;if(robe){saia=torno3D(T,[[0,0],[1.0*L,0],[.98*L,.15*L],[.78*L,1.0*L],[.55*L,1.9*L],[.45*L,2.3*L],[0,2.32*L]],14,M.manto);g.add(saia)}
+ const tronco=grupo(g,0,2.2*L,0);
+ const tor=torno3D(T,[[0,0],[.45*L,0],[.48*L,.35*L],[.56*L,.8*L],[.5*L,1.05*L],[.3*L,1.18*L],[0,1.2*L]],12,M.manto);tor.scale.z=.8;tronco.add(tor);
+ const cinto=malha(new T.TorusGeometry(.46*L,.06*L,5,14),M.cinto||M.ouro,0);cinto.rotation.x=Math.PI/2;cinto.scale.y=.8;cinto.position.y=.08*L;tronco.add(cinto);
+ const cab=grupo(tronco,0,1.48*L,.02*L);
+ const rosto=malha(new T.SphereGeometry(.3*L,12,10),M.pele);rosto.scale.set(.9,1.05,.95);cab.add(rosto);
+ const nariz=malha(new T.ConeGeometry(.06*L,.18*L,5),M.pele,0);nariz.rotation.x=Math.PI/2+.3;nariz.position.set(0,-.02*L,.3*L);cab.add(nariz);
+ const olhos=[];for(const s of[-1,1]){const o=new T.Mesh(new T.BoxGeometry(.08*L,.04*L,.03*L),M.olho);o.position.set(s*.11*L,.05*L,.27*L);cab.add(o);olhos.push(o);
+  const so=malha(new T.BoxGeometry(.13*L,.04*L,.05*L),M.barba,0);so.position.set(s*.11*L,.11*L,.27*L);so.rotation.z=-s*.2;cab.add(so)}
+ const bracos=[-1,1].map(s=>{const om=grupo(tronco,s*.5*L,.98*L,0);om.add(malha(new T.SphereGeometry(.17*L,8,6),M.manto));
+  const sup=malha(new T.CylinderGeometry(.14*L,.13*L,.65*L,7),M.manto);sup.position.y=-.32*L;om.add(sup);
+  const cot=grupo(om,0,-.65*L,0);const ant=malha(new T.CylinderGeometry(.13*L,.1*L,.6*L,7),M.manto);ant.position.y=-.3*L;cot.add(ant);
+  const manga=torno3D(T,[[0,-.62*L],[.3*L,-.62*L],[.26*L,-.4*L],[.14*L,0],[0,0]],10,M.manga||M.manto);cot.add(manga);
+  const mao=grupo(cot,0,-.68*L,0);const pm=malha(new T.SphereGeometry(.1*L,8,6),M.pele);pm.scale.set(1,1.15,.75);mao.add(pm);
+  const ded=malha(new T.BoxGeometry(.16*L,.1*L,.08*L),M.pele,0);ded.position.set(0,-.1*L,.02*L);mao.add(ded);
+  return {om,cot,mao,s}});
+ return {g,saia,tronco,cab,bracos,olhos};
+}
+// pose de um braço: frente (gira para frente), abre (para fora), dobra (cotovelo)
+function poseBraco(b,frente,abre,dobra,torce=0){b.om.rotation.set(-frente,torce*b.s,b.s*abre);b.cot.rotation.set(-dobra,0,0)}
+
+/* ---------- Mago das Runas (v2): círculo de runas, ruínas mágicas, surge no pilar de luz, escreve runas no ar e ergue o cajado ---------- */
 function montarMago(T,cena){
  const K=kit3D(T,cena),{toon,basic,malha,grupo,ease,eOut,lerp,fase}=K;
- const manto=K.tex(16,32,(g,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=y>h-4?((x+y)%3?'#e0b040':'#a07a20'):((x*3+y)%7?'#4a2a8a':'#5a36a0');g.fillRect(x,y,1,1)}});
+ const mantoT=K.tex(16,32,(g,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=y<3?((x+y)%3?'#e0b040':'#a07a20'):y<5?'#2a1658':((x*3+y)%9?'#4a2a8a':(y%6<3?'#e0b040':'#5a36a0'));g.fillRect(x,y,1,1)}});
  const runaTex=K.tex(8,8,(g)=>{g.fillStyle='#000';g.fillRect(0,0,8,8);g.fillStyle='#ffd860';const p=[[1,1,6,1],[3,1,1,6],[1,4,5,1],[5,5,1,2],[1,6,2,1]];p.sort(()=>Math.random()-.5).slice(0,3).forEach(r=>g.fillRect(...r))});
- const M={manto:toon(0xffffff,{map:manto}),capuz:toon(0x3a1e70),pele:toon(0xe8c8a8),barba:toon(0xf2f2f2),ouro:toon(0xe8b840),madeira:toon(0x5a3a1e),
-  cristal:basic(0xd89aff),olho:basic(0xfff0a0),runa:new T.MeshBasicMaterial({map:runaTex,color:0xffd860,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}),
+ const M={manto:toon(0xffffff,{map:mantoT}),manga:toon(0x3a1e70,{side:T.DoubleSide}),chapeu:toon(0x34186a),faixa:toon(0xe0b040),pele:toon(0xecc8a8),barba:toon(0xf4f4f4),barba2:toon(0xdcdcdc),ouro:toon(0xe8b840),cinto:toon(0xe8b840),madeira:toon(0x5a3a1e),
+  cristal:basic(0xd89aff),olho:basic(0x8ad8ff),runa:new T.MeshBasicMaterial({map:runaTex,color:0xffd860,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}),
   pedra:toon(0xffffff,{map:K.tex(32,32,K.ruido(['#3a3450','#443e5c','#302a46','#4c4666']))}),
   piso:toon(0xffffff,{map:K.tex(32,32,(g,w,h)=>{K.ruido(['#2a2440','#30294a','#262038'])(g,w,h);g.fillStyle='#1a1428';for(let i=0;i<w;i+=8){g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}},8)}),
   cristalC:toon(0xb07aff,{transparent:true,opacity:.85})};
- const mg=new T.Group();cena.add(mg);
- const corpo=grupo(mg);
- const robe=malha(new T.ConeGeometry(1.05,2.7,10,1,true),M.manto);robe.position.y=1.35;corpo.add(robe);
- const base=malha(new T.CylinderGeometry(1.05,1.05,.12,10),M.ouro);base.position.y=.06;corpo.add(base);
- const tor=malha(new T.CylinderGeometry(.48,.62,.9,9),M.manto);tor.position.y=2.75;corpo.add(tor);
- const cab=grupo(corpo,0,3.4,0);
- const rosto=malha(new T.SphereGeometry(.3,9,7),M.pele);rosto.position.z=.05;cab.add(rosto);
- const capuz=malha(new T.SphereGeometry(.44,9,7),M.capuz);capuz.scale.set(1,1.1,1.05);capuz.position.set(0,.06,-.08);cab.add(capuz);
- const ponta=malha(new T.ConeGeometry(.3,.8,7),M.capuz);ponta.position.set(0,.3,-.45);ponta.rotation.x=-1.9;cab.add(ponta);
- const barba=malha(new T.ConeGeometry(.3,1.1,7),M.barba);barba.position.set(0,-.55,.2);barba.rotation.x=Math.PI+.15;cab.add(barba);
- for(const s of[-1,1]){const o=new T.Mesh(new T.BoxGeometry(.08,.04,.04),M.olho);o.position.set(s*.11,.04,.33);cab.add(o)}
- const bracos=[];
- for(const s of[-1,1]){const omb=grupo(corpo,s*.6,3.0,0);const manga=malha(new T.ConeGeometry(.28,1.2,8,1,true),M.manto);manga.position.y=-.55;manga.rotation.x=Math.PI;omb.add(manga);
-  const mao=malha(new T.SphereGeometry(.15,7,5),M.pele);mao.position.y=-1.15;omb.add(mao);bracos.push({omb,s})}
- const cajado=grupo(bracos[1].omb,0,-1.15,.05);
- const vara=malha(new T.CylinderGeometry(.06,.07,3.8,6),M.madeira);vara.position.y=.6;cajado.add(vara);
- const garra=malha(new T.TorusGeometry(.22,.04,5,10),M.ouro);garra.position.y=2.55;cajado.add(garra);
- const cristal=new T.Mesh(new T.OctahedronGeometry(.22,0),M.cristal);cristal.position.y=2.55;cajado.add(cristal);
- const luzCr=new T.PointLight(0xc890ff,0,7);luzCr.position.y=2.55;cajado.add(luzCr);
- // runas: o círculo da abertura vira o círculo do chão; outras orbitam o mago
+ // círculo de runas
  const circulo=new T.Group();cena.add(circulo);const runasC=[];
  for(let i=0;i<16;i++){const r=new T.Mesh(new T.PlaneGeometry(.42,.42),M.runa);const a=i/16*6.28;r.position.set(Math.cos(a)*1.6,Math.sin(a)*1.6,0);r.rotation.z=a-Math.PI/2;circulo.add(r);runasC.push(r)}
  const aro=new T.Mesh(new T.RingGeometry(1.95,2.05,40),basic(0xffd860,{transparent:true,opacity:0,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));circulo.add(aro);
  const aro2=new T.Mesh(new T.RingGeometry(1.2,1.26,40),aro.material);circulo.add(aro2);
- const orbita=[];for(let i=0;i<10;i++){const r=new T.Mesh(new T.PlaneGeometry(.5,.5),M.runa);r.visible=false;cena.add(r);orbita.push(r)}
- // cenário: plataforma de pedra, pilares em ruínas, cristais flutuando
- const cen=new T.Group();cena.add(cen);
- cena.add(K.ceu(['#05020e','#0c0620','#160a32','#22104a','#2e1660','#3a1e70','#3a1e70']));
+ // cenário
+ const cen=new T.Group();cena.add(cen);cena.add(K.ceu(['#05020e','#0c0620','#160a32','#22104a','#2e1660','#3a1e70','#3a1e70']));
  const piso=new T.Mesh(new T.PlaneGeometry(120,120),M.piso);piso.rotation.x=-Math.PI/2;cen.add(piso);
  const plat=malha(new T.CylinderGeometry(3.4,3.6,.4,12),M.pedra,1.03);plat.position.y=.2;cen.add(plat);
  for(let i=0;i<8;i++){const a=i/8*6.28+.2,h=rnd(2,6);if(Math.sin(a)>.5)continue;const p=malha(new T.CylinderGeometry(.45,.5,h,8),M.pedra,1.04);p.position.set(Math.cos(a)*7,h/2,Math.sin(a)*7-2);cen.add(p);
   const cap=malha(new T.BoxGeometry(1.2,.3,1.2),M.pedra,1.04);cap.position.set(p.position.x,h+.15,p.position.z);cen.add(cap)}
  const flutuam=[];for(let i=0;i<9;i++){const c=malha(new T.OctahedronGeometry(rnd(.25,.6),0),i%3?M.cristalC:M.pedra,1.06);c.position.set(rnd(-10,10),rnd(2,7),rnd(-14,-3));c.userData.f=rnd(0,6);cen.add(c);flutuam.push(c)}
  const brilho=K.particulas(120,0xe8c0ff,[-8,8,0,8,-8,4],[.3,.9],{tam:2,op:.8});cen.add(brilho);
- const coluna=K.colunaLuz(0xd8b0ff);
- const luz=luzes3D(T,cena,0x5a4a8a,0xe0d0ff);
+ // o mago
+ const mg=new T.Group();cena.add(mg);mg.position.y=.4;const F=figuraManto(K,T,mg,M,{L:1.1});const cab=F.cab;
+ // chapéu pontudo com aba e ponta dobrada
+ const aba=malha(new T.CylinderGeometry(.72,.75,.06,16),M.chapeu,1.04);aba.position.y=.22;cab.add(aba);
+ const faixa=malha(new T.CylinderGeometry(.36,.38,.12,14),M.faixa,1.03);faixa.position.y=.3;cab.add(faixa);
+ let ch=grupo(cab,0,.25,0);const ponta=[];for(let k=0;k<4;k++){const r0=lerp(.37,.06,k/4),r1=lerp(.37,.06,(k+1)/4);const c=malha(new T.CylinderGeometry(r1,r0,.42,12),M.chapeu,1.04);c.position.y=.21;ch.add(c);ponta.push(ch);ch=grupo(ch,0,.42,0)}
+ const estrela=new T.Mesh(new T.OctahedronGeometry(.07,0),M.ouro);ch.add(estrela);
+ // barba longa em camadas e bigode
+ let bb=grupo(cab,0,-.18,.2);for(let k=0;k<4;k++){const r0=lerp(.26,.06,k/4),r1=lerp(.26,.06,(k+1)/4);const c=malha(new T.CylinderGeometry(r0,r1,.32,8),k%2?M.barba2:M.barba,1.04);c.position.y=-.16;bb.add(c);bb=grupo(bb,0,-.32,0);bb.rotation.x=.1}
+ const big=malha(new T.BoxGeometry(.36,.07,.08),M.barba,0);big.position.set(0,-.1,.29);cab.add(big);
+ const cabelo=malha(new T.SphereGeometry(.32,10,8),M.barba2);cabelo.scale.set(1.05,.7,1);cabelo.position.set(0,-.02,-.08);cab.add(cabelo);
+ // cajado na mão direita
+ const [E,D]=F.bracos;
+ const cajado=grupo(D.mao,0,-.05,.06);
+ const vara=malha(new T.CylinderGeometry(.055,.065,3.6,6),M.madeira);vara.position.y=.3;cajado.add(vara);
+ for(let k=0;k<3;k++){const c=malha(new T.ConeGeometry(.05,.5,4),M.madeira);const a=k/3*6.28;c.position.set(Math.cos(a)*.13,2.2,Math.sin(a)*.13);c.rotation.set(Math.sin(a)*.4,0,-Math.cos(a)*.4);cajado.add(c)}
+ const cristal=new T.Mesh(new T.OctahedronGeometry(.24,0),M.cristal);cristal.position.y=2.45;cristal.scale.y=1.4;cajado.add(cristal);
+ const luzCr=new T.PointLight(0xc890ff,0,7);luzCr.position.y=2.45;cajado.add(luzCr);
+ const esfera=new T.Mesh(new T.IcosahedronGeometry(.22,1),chamaMat(T,0xffd860,.9));E.mao.add(esfera);esfera.position.y=-.32;
+ // runas escritas no ar (seguem a ponta do cajado) e runas em órbita
+ const escritas=[];for(let i=0;i<14;i++){const r=new T.Mesh(new T.PlaneGeometry(.38,.38),M.runa);r.visible=false;cena.add(r);escritas.push(r)}
+ const orbita=[];for(let i=0;i<10;i++){const r=new T.Mesh(new T.PlaneGeometry(.45,.45),M.runa);r.visible=false;cena.add(r);orbita.push(r)}
+ const ceuRunas=new T.Group();cena.add(ceuRunas);for(let i=0;i<12;i++){const r=new T.Mesh(new T.PlaneGeometry(.55,.55),M.runa);const a=i/12*6.28;r.position.set(Math.cos(a)*2.2,0,Math.sin(a)*2.2);r.rotation.x=-Math.PI/2;ceuRunas.add(r)}
+ const aroC=new T.Mesh(new T.RingGeometry(2.6,2.7,40),aro.material);aroC.rotation.x=-Math.PI/2;ceuRunas.add(aroC);
+ const raio=K.colunaLuz(0xffe0a0);const coluna=K.colunaLuz(0xd8b0ff);
+ const faisca=jato3D(T,cena,100,[0xffe080,0xd8a0ff,0xffffff],{tam:[.05,.12],cresce:1,vida:.7});
+ const luz=luzes3D(T,cena,0x6a5a9a,0xe8dcff,[-4,8,7]);
  cena.fog=new T.Fog(0x140a28,14,55);
- let surgiu=false;
+ let surgiu=false,e2=false,ne=0;const W=new T.Vector3();
  return function(t,dt,cam,fx){
-  const intro=t<1.8;cen.visible=!intro;
-  const L=intro?0:ease(fase(t,1.8,2.4));luz(L,.5,.7);
-  // abertura: as runas acendem uma a uma, em pé diante da câmera
+  const intro=t<1.8;cen.visible=!intro;luz(intro?0:ease(fase(t,1.8,2.4)),.55,.75);
   const acende=fase(t,.1,1.5);runasC.forEach((r,i)=>{r.visible=acende*16>i});aro.material.opacity=intro?ease(fase(t,1.2,1.7)):Math.min(1,.5+.5*Math.sin(t*4));
-  if(intro){circulo.position.set(0,1.6,0);circulo.rotation.set(0,0,t*.4)}
-  else{circulo.position.set(0,.43,0);circulo.rotation.set(-Math.PI/2,0,t*.3);circulo.scale.setScalar(1.6)}
+  if(intro){circulo.position.set(0,1.6,0);circulo.rotation.set(0,0,t*.4);circulo.scale.setScalar(1)}else{circulo.position.set(0,.43,0);circulo.rotation.set(-Math.PI/2,0,t*.3);circulo.scale.setScalar(1.6)}
   aro2.rotation.z=-t;
-  // surgimento no pilar de luz
-  const sur=eOut(fase(t,3.5,4.4)),pose=ease(fase(t,5.8,6.5)),conj=ease(fase(t,4.6,5.2));
-  mg.visible=t>3.45;mg.position.y=.4;corpo.scale.set(lerp(.3,1,sur),Math.max(.01,sur),lerp(.3,1,sur));mg.rotation.y=(1-sur)*6+(-.3*pose);
-  coluna.material.opacity=t>3.4?Math.max(0,.75-fase(t,3.9,4.8)*.75)+(t>5.6&&t<5.9?.4:0):0;coluna.scale.set(1-fase(t,3.4,4.6)*.4,1,1-fase(t,3.4,4.6)*.4);
-  if(t>3.5&&!surgiu){surgiu=true;fx.tremer(.3,.2);K.explodir(0,.5,0,25,6,1.5)}
-  bracos[1].omb.rotation.set(-.3-conj*.6-pose*.8,0,.15+pose*.2);
-  bracos[0].omb.rotation.set(-.3-conj*.9-pose*.3,0,-.2-pose*.9);
-  cab.rotation.x=-.1*conj+.05*Math.sin(t*2);
-  cristal.rotation.y=t*2;const cs=1+conj*.6+pose*.5+Math.sin(t*8)*.08;cristal.scale.setScalar(cs);luzCr.intensity=(.6+conj*1.5+pose*1.5)*(t>3.5?1:0);
-  // runas orbitando
-  orbita.forEach((r,i)=>{r.visible=t>4.6;const a=t*(1.2+pose*.8)+i/10*6.28,R=lerp(1.4,2.3,pose),y=lerp(1.2,2.2+Math.sin(i)*1.2,conj)+Math.sin(t*2+i)*.2;
-   r.position.set(Math.cos(a)*R,mg.position.y+y,Math.sin(a)*R);r.lookAt(cam.position);r.scale.setScalar(Math.min(1,fase(t,4.6+i*.06,4.9+i*.06)))});
+  const sur=eOut(fase(t,3.4,4.3)),escreve=fase(t,4.4,5.2),ergue=ease(fase(t,5.15,5.45)),pose=ease(fase(t,5.8,6.6));
+  mg.visible=t>3.35;mg.scale.set(lerp(.3,1,sur),Math.max(.01,sur),lerp(.3,1,sur));mg.rotation.y=(1-sur)*6-.35*pose;
+  coluna.material.opacity=t>3.3?Math.max(0,.75-fase(t,3.8,4.7)*.75):0;coluna.scale.set(1-fase(t,3.3,4.5)*.4,1,1-fase(t,3.3,4.5)*.4);
+  if(t>3.4&&!surgiu){surgiu=true;fx.tremer(.3,.2);K.explodir(0,.5,0,25,6,1.5)}
+  // braços: escreve com o cajado em arco, depois ergue o cajado; pose: cajado ao lado, esfera de luz na outra mão
+  const arco=escreve>0&&escreve<1?Math.sin(escreve*Math.PI*2):0;
+  const fD=lerp(lerp(.25,1.3+arco*.3,Math.min(1,escreve*4)),2.7,ergue),aD=lerp(.12,.3+arco*.25,Math.min(1,escreve*4));
+  poseBraco(D,lerp(fD,.35,pose),lerp(aD,.18,pose),lerp(.3,.15,ergue)+lerp(0,.5,pose));
+  poseBraco(E,lerp(lerp(.2,.6,escreve>0?1:0),.9,pose)*(t>4.4?1:sur),lerp(.2,.5,pose),lerp(.2,1.0,pose));
+  cajado.rotation.x=lerp(0,-.3,pose);
+  cab.rotation.set(-.08*ergue+Math.sin(t*1.3)*.03,lerp(0,.3,pose),0);
+  ponta.forEach((p,k)=>{if(k)p.rotation.set(-.32-Math.sin(t*2)*.04,0,Math.sin(t*1.5+k)*.04)});
+  esfera.visible=pose>.05;esfera.scale.setScalar(pose*(1+Math.sin(t*8)*.1));
+  cristal.rotation.y=t*2;const cs=1+ergue*.7+pose*.3+Math.sin(t*8)*.08;cristal.scale.set(cs,cs*1.4,cs);luzCr.intensity=(.6+ergue*2+pose)*(t>3.4?1:0);
+  // runas escritas no ar seguindo a ponta do cajado
+  cristal.updateMatrixWorld(true);cristal.getWorldPosition(W);
+  if(escreve>0&&escreve<1){const k=Math.floor(escreve*14);for(;ne<=k&&ne<14;ne++){const r=escritas[ne];r.visible=true;r.position.copy(W);r.userData.t=t}faisca.soltar(W,new T.Vector3(rnd(-.4,.4),rnd(-.2,.6),rnd(-.4,.4)),.1)}
+  escritas.forEach((r,i)=>{if(!r.visible)return;r.lookAt(cam.position);const vida=t-r.userData.t;r.scale.setScalar(Math.min(1,vida*4)*(t>5.15?Math.max(0,1-fase(t,5.15,5.5)):1));if(t>5.15)r.position.lerp(W,.2);if(t>5.5)r.visible=false});
+  faisca.atualizar(dt);
+  // círculo de runas no céu e raio
+  ceuRunas.visible=t>5.2;ceuRunas.position.set(0,lerp(4,6.5,ease(fase(t,5.2,5.7))),0);ceuRunas.rotation.y=t*.8;ceuRunas.scale.setScalar(Math.min(1,fase(t,5.2,5.5))*(1-.3*pose));
+  raio.position.y=6;raio.material.opacity=t>5.35&&t<6.1?.6*(1-fase(t,5.5,6.1)):0;raio.scale.set(.35,1,.35);
+  if(t>5.4&&!e2){e2=true;fx.flash('rgba(255,230,160,.55)',.4);fx.tremer(.4,.2)}
+  orbita.forEach((r,i)=>{r.visible=t>5.6;const a=t*1.6+i/10*6.28,R=lerp(1.4,2.2,pose),y=1.5+Math.sin(i*1.7)*1.0+Math.sin(t*2+i)*.2;r.position.set(Math.cos(a)*R,.4+y,Math.sin(a)*R);r.lookAt(cam.position);r.scale.setScalar(Math.min(1,fase(t,5.6+i*.05,5.9+i*.05)))});
   flutuam.forEach(c=>{c.position.y+=Math.sin(t*1.5+c.userData.f)*dt*.4;c.rotation.y+=dt*.6});
   K.atualizar(dt);
   if(intro){const k=ease(fase(t,0,1.8));cam.position.set(Math.sin(t*.3)*.4,1.6,lerp(3.6,4.6,k));cam.lookAt(0,1.6,0)}
-  else camPadrao(K,t,cam,{s:1.05,yc:2.8,yPose:1.5,rPose:9.5,lado:1.6});
+  else camPadrao(K,t,cam,{s:1.0,yc:2.9,yPose:2.0,rPose:8.8,lado:1.2});
+ };
+}
+
+/* ---------- Xamã do Cachimbo (v2): brasa do cachimbo, floresta antiga, surge da fumaça sentado no ar, fuma e solta anéis e folhas ---------- */
+function montarXama(T,cena){
+ const K=kit3D(T,cena),{toon,basic,malha,grupo,ease,eOut,lerp,fase}=K;
+ const mantoT=K.tex(8,16,(g,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=y<2?'#c8a040':y%5===0?'#8a5a2a':(x+y)%3?'#3a6a2a':'#2e5a22';g.fillRect(x,y,1,1)}});
+ const M={pele:toon(0xb88060),manto:toon(0xffffff,{map:mantoT}),manga:toon(0x2e5a22,{side:T.DoubleSide}),barba:toon(0xeae6dc),cinto:toon(0x8a5a2a),ouro:toon(0xc8a040),
+  capuz:toon(0x24421a,{side:T.DoubleSide}),madeira:toon(0x7a4a24),madeira2:toon(0x5a3418),brasa:basic(0xff6a1a),pena:toon(0xf0e8d8),pena2:toon(0xc8402a),conta:toon(0x40b0c0),conta2:toon(0xe0c050),
+  folha:toon(0x4ab83a,{emissive:0x0a3a08}),olho:basic(0x90ff60),fum:toon(0xb8e8a8,{transparent:true,opacity:.6}),cogumelo:toon(0xd84a3a),cogumelo2:toon(0xf0e8d8)};
+ const musgo=toon(0xffffff,{map:K.tex(48,48,K.ruido(['#2a4a1e','#335a24','#24401a','#3a6a2a']),10)});
+ const {cen}=cenarioElem(K,T,cena,{ceu:['#081408','#0e2410','#16381a','#2a5a2a','#5a8a40','#a8c870','#a8c870'],chao:[],chaoMat:musgo,monte:0x1e3a24,n:9,
+  arvores:{n:22,tronco:0x4a3020,copa:[0x2a5a24,0x1e4a1e,0x3a6a2a]},part:{n:160,cor:0xc8ff90,vel:[.2,.8],caixa:[-14,14,0,8,-12,8],op:.9}});
+ // tronco caído e cogumelos ao redor
+ const toco=malha(new T.CylinderGeometry(1.5,1.7,.6,10),toon(0x6a4a2a),1.03);toco.position.y=.3;cena.add(toco);
+ const anel=new T.Mesh(new T.CircleGeometry(1.45,10),toon(0xc89a60));anel.rotation.x=-Math.PI/2;anel.position.y=.61;cena.add(anel);
+ for(let i=0;i<7;i++){const a=rnd(0,6.28),r=rnd(2,3.5);const g=grupo(cena,Math.cos(a)*r,0,Math.sin(a)*r);const p=malha(new T.CylinderGeometry(.06,.08,.3,6),M.cogumelo2);p.position.y=.15;g.add(p);
+  const ch=malha(new T.SphereGeometry(.2,8,6,0,Math.PI*2,0,Math.PI/2),M.cogumelo);ch.position.y=.28;g.add(ch);g.scale.setScalar(rnd(.8,1.5))}
+ // cachimbo da introdução
+ const cach0=new T.Group();cena.add(cach0);const tub=malha(new T.CylinderGeometry(.05,.06,1.6,6),M.madeira);tub.rotation.z=Math.PI/2;tub.position.x=-.7;cach0.add(tub);
+ const fornil=malha(new T.CylinderGeometry(.2,.14,.35,8),M.madeira);fornil.position.set(.1,.15,0);cach0.add(fornil);const br0=new T.Mesh(new T.CircleGeometry(.17,8),M.brasa);br0.rotation.x=-Math.PI/2;br0.position.set(.1,.33,0);cach0.add(br0);
+ cach0.position.set(0,1.5,0);
+ // xamã sentado de pernas cruzadas, flutuando
+ const raiz=new T.Group();cena.add(raiz);const F=figuraManto(K,T,raiz,M,{L:1,robe:false});F.g.position.y=-2.2;
+ const colo=malha(new T.SphereGeometry(.7,10,8),M.manto);colo.scale.set(1.25,.4,1.05);colo.position.set(0,-.05,.25);raiz.add(colo);
+ for(const s of[-1,1]){const coxa=malha(new T.CylinderGeometry(.2,.22,.9,8),M.manto);coxa.rotation.set(Math.PI/2,0,0);coxa.position.set(s*.42,-.05,.5);coxa.rotation.y=-s*.35;raiz.add(coxa);
+  const can=malha(new T.CylinderGeometry(.16,.19,1.0,8),M.manto);can.rotation.z=Math.PI/2;can.rotation.y=s*.25;can.position.set(0,-.12,.85+s*.06);raiz.add(can);
+  const pe=malha(new T.SphereGeometry(.13,7,5),M.pele);pe.scale.set(1,.7,1.5);pe.position.set(-s*.55,-.1,.85+s*.06);raiz.add(pe)}
+ const cab=F.cab;
+ // capuz de folhas, cocar de penas e barba
+ const capuz=malha(new T.SphereGeometry(.42,10,8,Math.PI*.75,Math.PI*1.5,0,Math.PI*.62),M.capuz);capuz.position.set(0,.04,-.06);cab.add(capuz);
+ for(let k=0;k<7;k++){const a=(k-3)*.32;const p=new T.Group();p.position.set(Math.sin(a)*.33,.28,-Math.cos(a)*.22);p.rotation.set(-.35,0,-a*.7);cab.add(p);
+  const pm=malha(penaGeo(T,.7,.22),k%2?M.pena:M.pena2,1.05);pm.rotation.x=Math.PI/2;p.add(pm)}
+ const fita=malha(new T.TorusGeometry(.31,.04,5,14),M.ouro,0);fita.rotation.x=Math.PI/2-.15;fita.position.y=.17;cab.add(fita);
+ let bb=grupo(cab,0,-.18,.18);for(let k=0;k<3;k++){const c=malha(new T.CylinderGeometry(lerp(.24,.08,k/3),lerp(.24,.08,(k+1)/3),.3,8),M.barba,1.04);c.position.y=-.15;bb.add(c);bb=grupo(bb,0,-.3,0);bb.rotation.x=.12}
+ // colar de contas
+ for(let i=0;i<11;i++){const a=(i/10-.5)*2.4;const c=malha(new T.SphereGeometry(.05,6,5),i%2?M.conta:M.conta2,0);c.position.set(Math.sin(a)*.42,1.18-Math.cos(a)*.22,.3+Math.cos(a)*.05);F.tronco.add(c)}
+ for(let k=0;k<5;k++){const f=malha(new T.ConeGeometry(.14,.42,4),M.folha,0);f.scale.z=.3;const a=(k-2)*.35;f.position.set(Math.sin(a)*.55,1.2,-Math.cos(a)*.3);f.rotation.set(.3,0,-a);F.tronco.add(f)}
+ const [E,D]=F.bracos;
+ // cachimbo longo na mão direita
+ const cach=grupo(D.mao,0,-.04,.05);
+ const haste=malha(new T.CylinderGeometry(.035,.04,1.2,6),M.madeira);haste.rotation.x=Math.PI/2;haste.position.z=.45;cach.add(haste);
+ const forn=malha(new T.CylinderGeometry(.13,.09,.26,8),M.madeira2);forn.position.set(0,.12,1.0);cach.add(forn);
+ const brasa=new T.Mesh(new T.CircleGeometry(.11,8),M.brasa);brasa.rotation.x=-Math.PI/2;brasa.position.set(0,.26,1.0);cach.add(brasa);
+ // cajado de penas na mão esquerda
+ const caj=grupo(E.mao,0,-.04,.06);const v=malha(new T.CylinderGeometry(.05,.06,2.8,6),M.madeira2);v.position.y=.35;caj.add(v);
+ for(let k=0;k<3;k++){const p=grupo(caj,0,1.65-k*.18,0);p.rotation.set(0,k*2,0.5+k*.15);const pm=malha(penaGeo(T,.5,.18),k%2?M.pena:M.pena2,1.05);pm.rotation.x=Math.PI/2;p.add(pm)}
+ const cranio=malha(new T.SphereGeometry(.13,8,6),M.pena,1.05);cranio.position.y=1.8;caj.add(cranio);
+ // fumaça: anéis e nuvem
+ const aneis=[];for(let i=0;i<5;i++){const r=new T.Mesh(new T.TorusGeometry(.35,.1,6,14),M.fum);r.visible=false;cena.add(r);aneis.push({r,t0:0})}
+ const fumo=jato3D(T,cena,160,[0xc8f0b8,0xa8d898,0xe0ffd0,0x90c880],{tam:[.12,.25],cresce:1.6,vida:1.1,aditivo:false});
+ const folhas=[];for(let i=0;i<26;i++){const f=folha7(K,T,M.folha,rnd(.4,.7));f.visible=false;cena.add(f);folhas.push({f,a:rnd(0,6.28),r:rnd(1.6,3.2),h:rnd(0,4),v:rnd(.8,1.6)})}
+ const coluna=K.colunaLuz(0x9aff70),onda=K.anel(0xb0ff90);
+ const luz=luzes3D(T,cena,0x4a6a4a,0xe8ffd8,[-4,9,7]);const luzB=new T.PointLight(0xff8a2a,0,4);cena.add(luzB);
+ cena.fog=new T.Fog(0x1e3a20,16,60);
+ let e1=false,na=0;const W=new T.Vector3(),V=new T.Vector3();
+ return function(t,dt,cam,fx){
+  luz(1,.6,.75);
+  const intro=t<1.8;cach0.visible=intro;cach0.rotation.y=t*.4;br0.material.color.setRGB(1,.35+Math.sin(t*6)*.1,.08);
+  if(intro&&Math.random()<.3)fumo.soltar(W.set(.1,1.85,0),new T.Vector3(rnd(-.2,.2),1.2,rnd(-.2,.2)),.1);
+  const nuvem=fase(t,2.2,3.4),sur=eOut(fase(t,3.3,4.2)),fuma=fase(t,4.4,5.4),folhasK=ease(fase(t,5.2,5.9)),pose=ease(fase(t,5.8,6.6));
+  if(t>2.2&&t<3.6&&Math.random()<.6){const a=rnd(0,6.28),r=rnd(0,1.4)*nuvem;fumo.soltar(W.set(Math.cos(a)*r,.8+rnd(0,1.5)*nuvem,Math.sin(a)*r),new T.Vector3(rnd(-.4,.4),rnd(.3,1),rnd(-.4,.4)),.2)}
+  raiz.visible=t>3.3;raiz.scale.setScalar(Math.max(.01,sur));raiz.position.set(0,lerp(.9,1.55,sur)+Math.sin(t*1.6)*.1,0);raiz.rotation.y=(1-sur)*-4+lerp(0,-.35,pose);
+  if(t>3.3&&!e1){e1=true;fx.flash('rgba(180,255,150,.5)',.45);fx.tremer(.3,.2);for(let k=0;k<25;k++){const a=rnd(0,6.28);fumo.soltar(W.set(0,1.5,0),new T.Vector3(Math.cos(a)*3,rnd(-.5,1.5),Math.sin(a)*3),.3)}}
+  // braços: cachimbo à boca, sopra, cajado erguido na pose
+  const boca=fuma>0&&fuma<1?(Math.sin(fuma*Math.PI*2.5)>0?1:.6):0;
+  poseBraco(D,lerp(.9,1.55,boca)*(1-pose)+.75*pose,lerp(.35,.18,boca),lerp(1.2,1.95,boca)*(1-pose)+1.2*pose,-.3);
+  poseBraco(E,lerp(.5,.3,pose)+folhasK*.3*(1-pose),lerp(.45,.55,pose),lerp(1.0,.2,folhasK),.2);
+  cach.rotation.set(lerp(.2,-.3,boca),lerp(.25,.5,boca),0);
+  cab.rotation.set(lerp(-.1,.06,boca)+Math.sin(t*1.2)*.03,lerp(0,.3,pose),0);
+  brasa.material.color.setRGB(1,.35+boca*.3,.08);brasa.updateMatrixWorld(true);brasa.getWorldPosition(W);luzB.position.copy(W);luzB.intensity=t>3.3?.8+boca*1.2:0;
+  if(t>3.5&&Math.random()<.3)fumo.soltar(W,new T.Vector3(rnd(-.15,.15),.8,rnd(-.15,.15)),.05);
+  // anéis de fumaça saem da boca
+  cab.updateMatrixWorld(true);cab.localToWorld(V.set(0,-.1,.5));
+  if(fuma>0&&na<5&&fuma>na*.2+.1){const a=aneis[na++];a.r.visible=true;a.t0=t;a.r.position.copy(V)}
+  aneis.forEach(a=>{if(!a.r.visible)return;const k=t-a.t0;a.r.position.y+=dt*1.1;a.r.position.z+=dt*1.6;a.r.scale.setScalar(.6+k*.7);a.r.material.opacity=Math.max(0,.6-k*.25);a.r.lookAt(cam.position);if(k>2.5)a.r.visible=false});
+  fumo.atualizar(dt);
+  // folhas giram em volta
+  folhas.forEach(o=>{o.f.visible=folhasK>0;o.a+=dt*o.v*(1+folhasK);const y=raiz.position.y-1+o.h*folhasK;o.f.position.set(Math.cos(o.a)*o.r,y,Math.sin(o.a)*o.r);o.f.rotation.set(t*2+o.a,o.a,t);o.f.scale.setScalar(folhasK)});
+  coluna.material.opacity=t>3.2?.3*(1-fase(t,3.3,4.6)):0;
+  onda.material.opacity=t>5.2?Math.max(0,1-fase(t,5.2,6)):0;onda.scale.setScalar(1+fase(t,5.2,6)*10);onda.position.y=.65;
+  K.atualizar(dt);
+  if(intro){const k=ease(fase(t,0,1.8));cam.position.set(Math.sin(t*.5)*1.2+.4,lerp(2.2,2.4,k),lerp(2.4,3.2,k));cam.lookAt(0,1.6,0)}
+  else camPadrao(K,t,cam,{s:.8,yc:2.0,yPose:1.7,rPose:8.5,lado:.9});
  };
 }
 
@@ -4556,68 +4678,6 @@ function montarTitaVulcao(T,cena){
   else if(t<3.2){const k=ease(fase(t,1.8,3.2));cam.position.set(lerp(-7,-5,k),lerp(3,2.6,k),lerp(14,13,k));cam.lookAt(0,lerp(3,2,k),-4)}
   else if(t<5.6){const k=ease(fase(t,3.2,5.6));cam.position.set(lerp(-5,4.24,k),lerp(2.6,3.38,k),lerp(13,11.6,k));cam.lookAt(0,lerp(4,4.0,k),0)}
   else camPadrao(K,t,cam,{s:1.3,yc:4.0,yPose:2.4,rPose:12,lado:1.4});
- };
-}
-
-/* ---------- Xamã do Cachimbo: brasa do cachimbo, floresta antiga, levita na fumaça e solta anéis ---------- */
-function montarXama(T,cena){
- const K=kit3D(T,cena),{toon,basic,malha,grupo,ease,eOut,lerp,fase}=K;
- const M={pele:toon(0xc89070),roupa:toon(0xffffff,{map:K.tex(8,8,(g,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){g.fillStyle=y%4===0?'#c8a040':(x+y)%2?'#3a6a2a':'#2e5a22';g.fillRect(x,y,1,1)}})}),
-  manga:toon(0x2e5a22),ombro:toon(0x6a4a2a),saia:toon(0x2a4a1e,{side:T.DoubleSide}),barba:toon(0xeae6dc),capuz:toon(0x24421a),madeira:toon(0x7a4a24),brasa:basic(0xff6a1a),
-  folha:toon(0x4ab83a,{emissive:0x0a3a08}),folha2:toon(0x2e8a2a),olho:basic(0x90ff60),fum:toon(0xb8e8a8,{transparent:true,opacity:.55})};
- const musgo=toon(0xffffff,{map:K.tex(48,48,K.ruido(['#2a4a1e','#335a24','#24401a','#3a6a2a']),10)});
- const {cen}=cenarioElem(K,T,cena,{ceu:['#081408','#0e2410','#16381a','#2a5a2a','#5a8a40','#a8c870','#a8c870'],chao:[],chaoMat:musgo,monte:0x1e3a24,n:9,
-  arvores:{n:22,tronco:0x4a3020,copa:[0x2a5a24,0x1e4a1e,0x3a6a2a]},part:{n:160,cor:0xc8ff90,vel:[.2,.8],caixa:[-14,14,0,8,-12,8],op:.9}});
- const pedra=malha(new T.CylinderGeometry(1.6,1.9,.7,8),toon(0x6a6a5a),1.04);pedra.position.y=.35;cena.add(pedra);
- const cach0=new T.Group();cena.add(cach0);const tub=malha(new T.CylinderGeometry(.05,.06,1.6,6),M.madeira);tub.rotation.z=Math.PI/2;tub.position.x=-.7;cach0.add(tub);
- const fornil=malha(new T.CylinderGeometry(.2,.14,.35,8),M.madeira);fornil.position.set(.1,.15,0);cach0.add(fornil);const br0=new T.Mesh(new T.CircleGeometry(.17,8),M.brasa);br0.rotation.x=-Math.PI/2;br0.position.set(.1,.33,0);cach0.add(br0);
- cach0.position.set(0,1.5,0);
- const raiz=new T.Group();cena.add(raiz);const h=humanoide(K,T,raiz,M,{L:1,saia:true});
- h.saia.scale.set(1.25,.35,1.25);h.saia.position.y=-.2;h.g.position.y=-1.7;
- const joelhos=[];for(const s of[-1,1]){const j=malha(new T.CylinderGeometry(.22,.24,1.3,7),M.saia);j.rotation.set(0,s*.5,Math.PI/2);j.position.set(s*.45,-.25,.45);h.quad.add(j);joelhos.push(j)}
- const capuz=malha(new T.SphereGeometry(.5,10,8,Math.PI*.8,Math.PI*1.4,0,Math.PI*.7),M.capuz);capuz.position.set(0,.05,-.08);capuz.material.side=T.DoubleSide;h.cab.add(capuz);
- const ponta=malha(new T.ConeGeometry(.25,.7,6),M.capuz);ponta.position.set(0,.55,-.25);ponta.rotation.x=-.6;h.cab.add(ponta);
- const barba=malha(new T.ConeGeometry(.3,1.4,7),M.barba);barba.position.set(0,-.75,.22);barba.rotation.x=Math.PI+.15;h.cab.add(barba);
- const bigode=malha(new T.BoxGeometry(.4,.08,.1),M.barba,0);bigode.position.set(0,-.12,.33);h.cab.add(bigode);
- for(const s of[-1,1]){const o=new T.Mesh(new T.BoxGeometry(.11,.03,.04),M.olho);o.position.set(s*.13,.04,.34);h.cab.add(o);
-  const sob=malha(new T.BoxGeometry(.14,.05,.06),M.barba,0);sob.position.set(s*.13,.1,.33);h.cab.add(sob)}
- for(let k=0;k<5;k++){const f=folha7(K,T,M.folha,.35);f.position.set((k-2)*.14,.3,.36);f.rotation.set(-.3,0,(k-2)*.3);h.cab.add(f)}
- const cach=new T.Group();h.bracos[1].mao.add(cach);const tb=malha(new T.CylinderGeometry(.04,.05,1.3,6),M.madeira);tb.rotation.x=Math.PI/2;tb.position.z=.55;cach.add(tb);
- const fn=malha(new T.CylinderGeometry(.16,.11,.28,8),M.madeira);fn.position.set(0,.12,1.2);cach.add(fn);const brasa=new T.Mesh(new T.CircleGeometry(.13,8),M.brasa);brasa.rotation.x=-Math.PI/2;brasa.position.set(0,.27,1.2);cach.add(brasa);
- const cajado=malha(new T.CylinderGeometry(.06,.07,3.4,6),M.madeira);cajado.position.y=.2;h.bracos[0].mao.add(cajado);
- const topoC=folha7(K,T,M.folha,.7);topoC.position.y=2.0;cajado.add(topoC);
- const fumaca=jato3D(T,cena,200,[0xc8f0b0,0xa8e098,0xe0ffd0,0x8ac078],{tam:[.08,.18],cresce:2,vida:1.8,aditivo:false});
- const aneis=[];for(let i=0;i<4;i++){const a=new T.Mesh(new T.TorusGeometry(.4,.09,6,14),M.fum.clone());a.visible=false;cena.add(a);aneis.push({a,t:0})}
- const folhas=[];for(let i=0;i<14;i++){const f=folha7(K,T,i%2?M.folha:M.folha2,rnd(.5,.9));cena.add(f);folhas.push({f,a:i/14*6.28,r:rnd(2.2,3.4),y:rnd(.8,4),v:rnd(.4,.8)})}
- const espiral=K.particulas(220,0xb8f0a0,[-3,3,0,6,-3,3],[.6,1.4],{op:0});
- const onda=K.anel(0x9aff7a),coluna=K.colunaLuz(0x7aff5a);
- const luz=luzes3D(T,cena,0x4a6a4a,0xf0ffd0,[-4,10,7]);const luzB=new T.PointLight(0xff7a2a,0,4);cena.add(luzB);
- cena.fog=new T.Fog(0x4a6a3a,10,55);
- let e1=false,na=0;const V=new T.Vector3();
- return function(t,dt,cam,fx){
-  const intro=t<1.8;cen.visible=!intro;cach0.visible=intro;luz(intro?.6:ease(fase(t,1.8,2.4)),.5,.7);
-  br0.material.color.setRGB(1,.35+Math.sin(t*9)*.15,.1);if(intro&&Math.random()<.5)fumaca.soltar(V.set(.1,1.9,0),new T.Vector3(rnd(-.2,.2),.8,rnd(-.2,.2)),.1);
-  cach0.rotation.y=t*.4;
-  const surge=eOut(fase(t,3.2,4.4)),levita=ease(fase(t,4.0,4.8)),pose=ease(fase(t,5.8,6.5));
-  raiz.visible=t>3.2;raiz.scale.setScalar(Math.max(.01,surge));raiz.position.y=.75+levita*(1.0+Math.sin(t*1.6)*.15);raiz.rotation.y=-.2*pose;
-  espiral.material.opacity=t>2.6&&t<4.6?.8*(1-fase(t,4,4.6)):0;
-  const traga=t>4.6&&t<5.1,sopra=t>5.1&&t<5.9;
-  h.braco(1,.3,lerp(.4,1.15,traga||sopra?1:.6),lerp(1.2,2.1,traga?1:.7));h.braco(0,.45,.2+pose*.2,.5);
-  h.cab.rotation.x=traga?.15:sopra?-.15:Math.sin(t*1.1)*.04;h.tronco.rotation.x=sopra?-.08:0;
-  brasa.material.color.setRGB(1,traga?.8:.4,traga?.3:.1);luzB.intensity=t>3.2?(traga?2.5:1)+Math.sin(t*8)*.2:0;
-  h.bracos[1].mao.updateWorldMatrix(true,false);luzB.position.copy(h.bracos[1].mao.localToWorld(V.set(0,.4,1.2)));
-  if(t>4.2&&Math.random()<.7)fumaca.soltar(h.bracos[1].mao.localToWorld(V.set(0,.4,1.2)),new T.Vector3(rnd(-.2,.2),1,rnd(-.2,.2)),.1);
-  if(sopra&&t-na>.18){na=t;const r=aneis.find(x=>!x.a.visible);if(r){h.cab.updateWorldMatrix(true,false);r.a.position.copy(h.cab.localToWorld(V.set(0,-.15,.5)));r.a.visible=true;r.t=0}}
-  aneis.forEach(r=>{if(!r.a.visible)return;r.t+=dt;r.a.position.z+=dt*3;r.a.position.y+=dt*.6;r.a.scale.setScalar(1+r.t*2);r.a.material.opacity=Math.max(0,.6-r.t*.3);if(r.t>2)r.a.visible=false});
-  fumaca.atualizar(dt);
-  folhas.forEach(o=>{o.a+=dt*o.v;const k=ease(fase(t,4.4,5.2));o.f.visible=t>4.4;o.f.position.set(Math.cos(o.a)*o.r*k,o.y+raiz.position.y*.5+Math.sin(t*2+o.a)*.3,Math.sin(o.a)*o.r*k);o.f.rotation.set(Math.sin(t+o.a),o.a,Math.cos(t*1.3+o.a)*.6)});
-  topoC.rotation.y=t*1.5;
-  if(t>3.2&&!e1){e1=true;fx.flash('rgba(160,255,120,.5)',.45);fx.tremer(.3,.3)}
-  onda.material.opacity=t>3.2?Math.max(0,1-fase(t,3.2,4.2)):0;onda.scale.setScalar(1+fase(t,3.2,4.2)*12);
-  coluna.material.opacity=t>3.1?.3*(1-fase(t,3.2,5)):0;
-  K.atualizar(dt);
-  if(intro){const k=ease(fase(t,0,1.8));cam.position.set(Math.sin(t*.5)*.8,lerp(2.2,2.6,k),lerp(3.4,4.2,k));cam.lookAt(0,1.8,0)}
-  else camPadrao(K,t,cam,{s:.9,yc:3.0,yPose:2.0,rPose:8,lado:.8});
  };
 }
 
