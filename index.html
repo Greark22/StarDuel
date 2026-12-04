@@ -1305,7 +1305,7 @@ const DIFS={
  normal:{nome:'Normal',desc:'Duelo justo: os dois com 4000 PV e 5 cartas. O chefe usa a carta Fusão.',premio:c=>`A carta ${FUSOES_INFO[c.deck].nome}: entra no seu deck ${DECKS[c.deck].nome} e libera 3 monstros de fusão`},
  dificil:{nome:'Difícil',desc:'O chefe tem 8000 PV, 6 cartas e enxerga as suas cartas viradas.',premio:c=>`O personagem ${c.nome}`}
 };
-const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||'',pts:+h.pts||0,cartas:h.cartas&&typeof h.cartas==='object'?h.cartas:{},loja:Array.isArray(h.loja)?h.loja:[],verso:h.verso||'',titulo:h.titulo||''}}catch(e){return{v:{},pers:'',pts:0,cartas:{},loja:[],verso:'',titulo:''}}};
+const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||'',pts:+h.pts||0,cartas:h.cartas&&typeof h.cartas==='object'?h.cartas:{},loja:Array.isArray(h.loja)?h.loja:[],verso:h.verso||'',titulo:h.titulo||'',pago:h.pago&&typeof h.pago==='object'?h.pago:{}}}catch(e){return{v:{},pers:'',pts:0,cartas:{},loja:[],verso:'',titulo:'',pago:{}}}};
 let HIST=lerHist();setTimeout(()=>{try{aplicarVerso()}catch(e){}try{if(pagarAntigos())salvarHist()}catch(e){}},0);
 /* pontos das vitórias de antes da Loja: pagos uma vez só, marcados em HIST.pago */
 let retroGanho=0;
