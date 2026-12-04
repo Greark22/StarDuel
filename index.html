@@ -1165,7 +1165,7 @@ const FUSOES=[
  ['ar','pegasoTrovao','Pégaso Trovão',8,2800,2200,'🦄',['pegaso','pardal','brisa'],'compra']
 ];
 const idFusao=d=>'fusao_'+d;
-for(const [d,info] of Object.entries(FUSOES_INFO))DB.push({id:idFusao(d),nome:info.nome,tipo:'magia',como:'fusao',tema:d,icone:info.icone,cor:info.cor,texto:'Use os monstros pedidos (da mão ou do campo) para invocar um monstro de fusão deste deck das Cartas Especiais.'});
+for(const [d,info] of Object.entries(FUSOES_INFO))DB.push({id:idFusao(d),nome:info.nome,tipo:'magia',como:'fusao',tema:d,icone:info.icone,cor:info.cor,texto:'Use os monstros pedidos, da mão ou do campo. Se pelo menos 1 deles estiver no campo, os que faltam saem direto do deck para o cemitério.'});
 for(const [d,id,nome,est,atk,def,icone,mat,hab] of FUSOES){const nm=mat.map(m=>DB.find(c=>c.id===m).nome);DB.push({id,nome,tipo:'monstro',fusao:true,tema:d,estrelas:est,atk,def,icone,cor:FUSOES_INFO[d].cor,mat,hab,texto:`Fusão: ${nm.join(' + ')}. ${HABS[hab]}`})}
 const DBI=Object.fromEntries(DB.map(c=>[c.id,c]));
 const DECK=[['rato',2],['fada',2],['borboleta',1],['lobo',2],['corvo',2],['javali',1],['guarda',2],['espada',2],['arqueira',1],['golem',1],['serpente',1],['urso',1],['cavaleiro',1],['fenix',1],['kraken',1],['dragao',1],['tita',1],['pocao',2],['balsamo',1],['chama',2],['pergaminho',1],['raio',1],['bencao',1],['vendaval',1],['espelho',1],['nevoa',2],['raizes',1],['espinhos',1],['floresta',2],['templo',1]];
@@ -1790,8 +1790,12 @@ function materiaisFusao(pi,f,excluirUid){
   if(h){usados.add(h.uid);r.push({z:'mao',uid:h.uid});continue}
   const s=P.monstros.findIndex(m=>m&&m.carta.id===id&&!usados.has(m.carta.uid));
   if(s>=0){usados.add(P.monstros[s].carta.uid);r.push({z:'m',s});continue}
+  const d=P.deck.find(c=>c.id===id&&!usados.has(c.uid));
+  if(d){usados.add(d.uid);r.push({z:'deck',uid:d.uid});continue}
   return null;
  }
+ // puxar do deck só vale com pelo menos 1 dos monstros pedidos no campo
+ if(r.some(x=>x.z==='deck')&&!r.some(x=>x.z==='m'))return null;
  return P.monstros.filter(x=>!x).length+r.filter(x=>x.z==='m').length>0?r:null;
 }
 const opcoesFusao=(pi,c)=>(S.p[pi].extra||[]).filter(f=>f.tema===c.tema&&materiaisFusao(pi,f,c.uid));
@@ -1803,6 +1807,7 @@ function fundir(pi,c,fu){
  const nomes=[];
  for(const x of materiaisFusao(pi,f,c.uid)){
   if(x.z==='mao'){const k=tirarDaMao(pi,x.uid);P.cemiterio.push(k);nomes.push(k.nome)}
+  else if(x.z==='deck'){const i=P.deck.findIndex(c=>c.uid===x.uid);const k=P.deck.splice(i,1)[0];P.cemiterio.push(k);nomes.push(k.nome+' (do deck)')}
   else{const m=P.monstros[x.s];P.cemiterio.push(m.carta);P.monstros[x.s]=null;nomes.push(m.carta.nome)}
  }
  P.extra.splice(P.extra.indexOf(f),1);
@@ -1843,7 +1848,7 @@ async function escolherFusao(c,cancelar=true){
 function verExtra(pi){
  const X=S.p[pi].extra||[];
  $('fusTit').textContent=pi===0?'Suas Cartas Especiais':'Cartas Especiais do oponente';
- $('fusTxt').textContent=X.length?'Monstros de fusão. Eles entram em campo com a carta Fusão do deck, usando os monstros pedidos da mão ou do campo.':'Nenhum monstro de fusão aqui. Vença os chefes do Modo História no Normal para ganhar as cartas Fusão.';
+ $('fusTxt').textContent=X.length?'Monstros de fusão. Eles entram em campo com a carta Fusão do deck, usando os monstros pedidos da mão ou do campo. Com pelo menos 1 deles no campo, os que faltam podem sair direto do deck.':'Nenhum monstro de fusão aqui. Vença os chefes do Modo História no Normal para ganhar as cartas Fusão.';
  $('fusOps').innerHTML=X.map(f=>`<div class="arm-op fus-op">${cartaHTML(f)}<small>${esc(f.texto)}</small></div>`).join('');
  $('fusOps').onclick=null;$('fusFechar').hidden=false;$('fusFechar').onclick=()=>{$('ovFusao').hidden=true};$('ovFusao').hidden=false;
 }
