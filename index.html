@@ -639,25 +639,26 @@ div.fus-op{cursor:default}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .hist-hab{color:#bfe8a8}
 .btn.baf-btn{background:linear-gradient(180deg,#5fae48,#24502c);color:#fff;border-color:#8fd06a}
-.baf{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden;animation:bafSai 2.7s forwards}
-.baf-fundo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(80,160,60,.35),rgba(10,30,10,.75));animation:bafFundo 2.7s forwards}
-.baf-fumo i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(220,255,200,.9),rgba(140,210,110,.55) 55%,rgba(90,170,70,0) 72%);opacity:0;animation:bafFumo 2.2s var(--d) ease-out forwards}
-.baf-pers{position:absolute;bottom:0;display:flex;align-items:flex-end;gap:0}
-.baf.op .baf-pers{right:4vw;flex-direction:row-reverse;animation:bafEntraD 2.7s cubic-bezier(.2,.8,.2,1) forwards}
-.baf.eu .baf-pers{left:4vw;animation:bafEntraE 2.7s cubic-bezier(.2,.8,.2,1) forwards}
-.baf-pers img{height:min(70vh,560px);width:auto;border:3px solid #c9a24a;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 0 40px rgba(140,230,100,.6)}
-.baf-balao{position:relative;align-self:flex-start;margin:6vh 18px 0;max-width:min(42vw,420px);background:#fff;color:#1a2a14;font:700 clamp(16px,2.4vw,28px)/1.25 var(--tit,sans-serif);padding:16px 22px;border-radius:18px;border:3px solid #24502c;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;animation:bafBalao 2.7s forwards}
-.baf-balao b{color:#2e8a2a}
-.baf.op .baf-balao::after,.baf.eu .baf-balao::after{content:'';position:absolute;top:28px;border:14px solid transparent}
-.baf.op .baf-balao::after{right:-26px;border-left-color:#24502c}
-.baf.eu .baf-balao::after{left:-26px;border-right-color:#24502c}
-@keyframes bafEntraD{0%{transform:translateX(120%)}18%,82%{transform:translateX(0)}100%{transform:translateX(120%)}}
-@keyframes bafEntraE{0%{transform:translateX(-120%)}18%,82%{transform:translateX(0)}100%{transform:translateX(-120%)}}
-@keyframes bafBalao{0%,20%{opacity:0;transform:scale(.6)}28%,80%{opacity:1;transform:scale(1)}92%,100%{opacity:0;transform:scale(.9)}}
-@keyframes bafFumo{0%{opacity:0;transform:scale(.3)}30%{opacity:.9}100%{opacity:0;transform:scale(2.2) translateY(-60px)}}
-@keyframes bafFundo{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
-@keyframes bafSai{0%,100%{opacity:1}}
-@media (max-width:700px){.baf .baf-pers{left:0!important;right:0!important;flex-direction:column-reverse!important;align-items:center}.baf-pers img{height:50vh;max-width:92vw;object-fit:cover}.baf-balao{align-self:center;max-width:86vw;margin:0 0 12px;padding:10px 14px}.baf.op .baf-balao::after,.baf.eu .baf-balao::after{display:none}}
+.baf{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden;display:grid;place-items:center}
+.baf-fundo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(40,90,30,.55),rgba(5,15,5,.85));animation:bafFundo 2.9s forwards}
+.baf-fumo i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(220,255,200,.75),rgba(140,210,110,.4) 55%,rgba(90,170,70,0) 72%);opacity:0;animation:bafFumo 2.2s var(--d) ease-out forwards}
+.baf-faixa{position:absolute;left:-10vw;top:50%;width:120vw;height:min(46vh,380px);transform:translateY(-50%) skewY(-7deg);border-top:6px solid #f4f0dc;border-bottom:6px solid #f4f0dc;box-shadow:0 0 0 3px #24502c,0 0 50px rgba(160,240,120,.55);overflow:hidden;
+ background:linear-gradient(100deg,#103a14,#3e9a34 45%,#c8f08a 60%,#3e9a34 75%,#103a14);animation:bafFaixa 2.9s cubic-bezier(.2,.8,.2,1) forwards}
+.baf-faixa::before{content:'';position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,220,.16) 0 4deg,transparent 4deg 12deg);animation:bafGira 6s linear infinite}
+.baf-faixa img{position:absolute;top:50%;height:calc(100% + 30vh);transform:translateY(-38%) skewY(7deg);object-fit:cover}
+.baf.op .baf-faixa img{left:56%}.baf.eu .baf-faixa img{left:18%}
+@media (min-width:701px){.baf.op .baf-txt{padding-right:36vw}.baf.eu .baf-txt{padding-left:36vw}}
+.baf-txt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) skewY(-7deg);text-align:center;animation:bafTxt 2.9s forwards}
+.baf-txt b{display:block;font:italic 900 clamp(48px,11vw,150px)/1 var(--tit,sans-serif);letter-spacing:.02em;color:#fff;-webkit-text-stroke:3px #12320e;text-shadow:0 6px 0 #12320e,0 0 30px rgba(170,255,120,.9)}
+.baf-txt span{display:inline-block;margin-top:10px;padding:8px 26px;background:rgba(10,24,8,.78);color:#fff;font:600 clamp(14px,2vw,22px)/1.3 var(--tit,sans-serif)}
+.baf-brilho{position:absolute;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);left:var(--x);top:var(--y);transform:scale(0);animation:bafBrilho 1.2s var(--d) infinite}
+@keyframes bafFaixa{0%{clip-path:inset(0 100% 0 0)}14%,84%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes bafTxt{0%,14%{opacity:0;transform:translateY(-50%) skewY(-7deg) scale(2.2)}24%,82%{opacity:1;transform:translateY(-50%) skewY(-7deg) scale(1)}94%,100%{opacity:0;transform:translateY(-50%) skewY(-7deg) scale(.9)}}
+@keyframes bafFumo{0%{opacity:0;transform:scale(.3)}30%{opacity:.8}100%{opacity:0;transform:scale(2.2) translateY(-60px)}}
+@keyframes bafFundo{0%{opacity:0}12%,84%{opacity:1}100%{opacity:0}}
+@keyframes bafGira{to{transform:rotate(360deg)}}
+@keyframes bafBrilho{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(2.4) rotate(45deg)}}
+@media (max-width:700px){.baf-faixa{height:38vh}.baf-faixa img{left:50%!important;margin-left:-25vh}.baf-txt b{-webkit-text-stroke:2px #12320e}.baf-txt{top:calc(50% - 19vh - 30px)}}
 </style>
 </head>
 <body>
@@ -1697,8 +1698,9 @@ function baforada(pi){
 function animBaforada(pi){
  const el=document.createElement('div');el.className='baf '+(pi===0?'eu':'op');
  let fumo='';for(let k=0;k<14;k++)fumo+=`<i style="--x:${(Math.random()*90).toFixed(0)}%;--y:${(Math.random()*70+20).toFixed(0)}%;--d:${(Math.random()*.7).toFixed(2)}s;--s:${(Math.random()*90+70).toFixed(0)}px"></i>`;
- el.innerHTML=`<div class="baf-fundo"></div><div class="baf-fumo">${fumo}</div><div class="baf-pers"><img src="${RETRATO_KAYA_G}" alt=""><div class="baf-balao">Ativo minha habilidade: <b>Baforada</b></div></div>`;
- document.body.appendChild(el);setTimeout(()=>el.remove(),2700);
+ let br='';for(let k=0;k<10;k++)br+=`<em class="baf-brilho" style="--x:${(Math.random()*100).toFixed(0)}%;--y:${(Math.random()*100).toFixed(0)}%;--d:${(Math.random()*1.2).toFixed(2)}s"></em>`;
+ el.innerHTML=`<div class="baf-fundo"></div><div class="baf-fumo">${fumo}</div><div class="baf-faixa"><img src="${RETRATO_KAYA_G}" alt="">${br}</div><div class="baf-txt"><b>BAFORADA</b><span>Ativo minha habilidade: Baforada</span></div>`;
+ document.body.appendChild(el);setTimeout(()=>el.remove(),2900);
 }
 const habDe=m=>m&&!m.virado?m.carta.hab||null:null;
 const temHab=(pi,h)=>S.p[pi].monstros.some(m=>habDe(m)===h);
