@@ -621,6 +621,16 @@ div.fus-op{cursor:default}
 .mid{color:rgba(201,164,92,.7)}
 
 .deck-carta p.esp-nome{color:var(--ink);font-weight:600;text-align:center}
+/* loja */
+.loja-saldo{margin-left:auto;margin-right:12px;text-align:right;line-height:1.1}.loja-saldo span{display:block;font-size:12px;color:var(--mute,#9a958a)}.loja-saldo b{font-size:26px;color:#e8c860}
+.loja-corpo{width:100%;box-sizing:border-box;max-width:1100px;margin:0 auto;padding:8px 20px 40px}
+.loja-tabela{overflow-x:auto;margin-bottom:8px}.loja-tabela table{border-collapse:collapse;width:100%;font-size:14px}.loja-tabela th,.loja-tabela td{padding:6px 10px;border-bottom:1px solid rgba(232,200,96,.15);text-align:right}.loja-tabela th:first-child,.loja-tabela td:first-child{text-align:left}.loja-tabela th{color:#e8c860;font-weight:600}
+.loja-tit{margin:22px 0 2px;font-size:20px}.loja-sub{margin:0 0 12px;color:var(--mute,#9a958a);font-size:13px}
+.loja-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.loja-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid rgba(232,200,96,.18);border-radius:10px;background:rgba(255,255,255,.03);text-align:center}
+.loja-item.tem{border-color:rgba(232,200,96,.5)}.loja-item .btn{width:100%;justify-content:center;text-align:center}.loja-tabela table{max-width:680px}
+.loja-verso{width:96px;height:134px;border-radius:8px;background:center/100% 100% no-repeat;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.loja-titulo{min-height:52px;display:grid;place-items:center;font:italic 600 16px/1.2 var(--tit,serif);color:#e8c860}
 @media (max-width:700px){
 .tela{display:block}
 .topoInicio{flex-wrap:wrap;gap:10px 12px;padding:12px 16px}
@@ -763,7 +773,7 @@ div.fus-op{cursor:default}
     <div class="perfil">
       <label title="Trocar foto de perfil"><div class="foto" id="fotoPerfil"></div><input type="file" accept="image/*" id="arqPerfil" hidden></label>
       <div><b id="nomePerfil"></b><small id="persPerfil">Duelista</small></div>
-      <button class="btn" id="btnPerfil">Perfil</button><button class="btn" id="btnHistoria">Modo História</button><button class="btn btnDecks" id="btnDecks">Decks</button><button class="btn ghost" id="btnSair">Sair</button>
+      <button class="btn" id="btnPerfil">Perfil</button><button class="btn" id="btnHistoria">Modo História</button><button class="btn" id="btnLoja">Loja</button><button class="btn btnDecks" id="btnDecks">Decks</button><button class="btn ghost" id="btnSair">Sair</button>
     </div>
   </header>
   <div class="corpoInicio">
@@ -856,9 +866,24 @@ div.fus-op{cursor:default}
     </div>
   </div>
 </section>
+<section class="tela" id="telaLoja" hidden>
+  <header class="topoInicio">
+    <div><h1>Loja</h1><p class="tor-info">Ganhe pontos vencendo os chefes do Modo História. Cada chefe vale o dobro do anterior.</p></div>
+    <div class="loja-saldo"><span>Seus pontos</span><b id="lojaPts">0</b></div>
+    <button class="btn ghost" id="btnVoltarLoja">Voltar</button>
+  </header>
+  <div class="loja-corpo">
+    <div class="loja-tabela" id="lojaTabela"></div>
+    <h2 class="loja-tit">Versos de carta</h2><p class="loja-sub">Muda o verso das suas cartas no duelo.</p>
+    <div class="loja-grade" id="lojaVersos"></div>
+    <h2 class="loja-tit">Títulos</h2><p class="loja-sub">Aparece embaixo do seu nome.</p>
+    <div class="loja-grade titulos" id="lojaTitulos"></div>
+  </div>
+</section>
 <section class="tela" id="telaHistoria" hidden>
   <header class="topoInicio">
     <div><h1>Modo História</h1><p class="tor-info" id="histProg"></p></div>
+    <button class="btn" id="btnLojaHist">Loja</button>
     <button class="btn ghost" id="btnVoltarHist">Voltar</button>
   </header>
   <div class="hist-corpo">
@@ -1228,11 +1253,11 @@ const DIFS={
  normal:{nome:'Normal',desc:'Duelo justo: os dois com 4000 PV e 5 cartas. O chefe usa a carta Fusão.',premio:c=>`A carta ${FUSOES_INFO[c.deck].nome}: entra no seu deck ${DECKS[c.deck].nome} e libera 3 monstros de fusão`},
  dificil:{nome:'Difícil',desc:'O chefe tem 8000 PV, 6 cartas e enxerga as suas cartas viradas.',premio:c=>`O personagem ${c.nome}`}
 };
-const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||''}}catch(e){return{v:{},pers:''}}};
-let HIST=lerHist();
+const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||'',pts:+h.pts||0,loja:Array.isArray(h.loja)?h.loja:[],verso:h.verso||'',titulo:h.titulo||''}}catch(e){return{v:{},pers:'',pts:0,loja:[],verso:'',titulo:''}}};
+let HIST=lerHist();setTimeout(()=>{try{aplicarVerso()}catch(e){}},0);
 const salvarHist=()=>{try{localStorage.setItem('duelo-historia',JSON.stringify(HIST))}catch(e){}if(EU&&REDE.salvarHistoria)REDE.salvarHistoria(HIST).catch(()=>{})};
 // junta o progresso salvo na conta com o deste navegador (vale sempre o que foi mais longe)
-function juntarHist(h){if(!h||!h.v)return;for(const [d,r] of Object.entries(h.v)){const a=HIST.v[d]||(HIST.v[d]={});for(const k of ['facil','normal','dificil'])if(r&&r[k])a[k]=1}if(!HIST.pers&&h.pers)HIST.pers=h.pers}
+function juntarHist(h){if(!h||!h.v)return;for(const [d,r] of Object.entries(h.v)){const a=HIST.v[d]||(HIST.v[d]={});for(const k of ['facil','normal','dificil'])if(r&&r[k])a[k]=1}if(!HIST.pers&&h.pers)HIST.pers=h.pers;HIST.pts=Math.max(HIST.pts||0,+h.pts||0);HIST.loja=[...new Set([...(HIST.loja||[]),...(Array.isArray(h.loja)?h.loja:[])])];if(!HIST.verso&&h.verso)HIST.verso=h.verso;if(!HIST.titulo&&h.titulo)HIST.titulo=h.titulo;aplicarVerso()}
 const venceuCap=d=>{const r=HIST.v[d];return!!(r&&(r.facil||r.normal||r.dificil))};
 const capLivre=i=>i===0||venceuCap(CAPITULOS[i-1].deck);
 const deckLivre=d=>d==='base'||d==='proprio'||venceuCap(d);
@@ -1631,6 +1656,26 @@ const ARTES_IMG={"gargula": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/
 const urlArte=id=>ARTES_IMG[id]?`url(${ARTES_IMG[id]})`:ARTES[id]?`url(&quot;data:image/svg+xml,${encodeURIComponent(ARTES[id])}&quot;)`:'';
 const VERSOS={azul:{centro:'#3f7bff',meio:'#0d2a8a',fundo:'#030820',risco:'#6fa8ff',brilho:'#c8e4ff',gema:'#1f56ff'},vermelho:{centro:'#ff4a4a',meio:'#7a0a16',fundo:'#160205',risco:'#ff7a6a',brilho:'#ffd2c0',gema:'#d0142a'}};
 for(const [k,t] of Object.entries(VERSOS))document.documentElement.style.setProperty('--verso-'+k,`url("data:image/svg+xml,${encodeURIComponent(versoSVG(t))}")`);
+/* ---------- loja: pontos do Modo História ---------- */
+const PONTOS_BASE={facil:100,normal:200,dificil:1000};
+const pontosDe=(cap,dif)=>PONTOS_BASE[dif]*Math.pow(2,cap);
+const LOJA_VERSOS=[
+ {id:'v-esmeralda',nome:'Verso Esmeralda',preco:300,t:{centro:'#3aff8a',meio:'#0a6a3a',fundo:'#02140a',risco:'#7affb0',brilho:'#d0ffe0',gema:'#12c060'}},
+ {id:'v-ametista',nome:'Verso Ametista',preco:800,t:{centro:'#b47aff',meio:'#3e1484',fundo:'#0c0420',risco:'#c8a0ff',brilho:'#efe0ff',gema:'#8a3aff'}},
+ {id:'v-gelo',nome:'Verso Aurora Gelada',preco:2000,t:{centro:'#8af0ff',meio:'#1a5a8a',fundo:'#020c1a',risco:'#bff4ff',brilho:'#ffffff',gema:'#3ac8ff'}},
+ {id:'v-dourado',nome:'Verso Dourado',preco:5000,t:{centro:'#ffd860',meio:'#7a5410',fundo:'#140c02',risco:'#ffe8a0',brilho:'#fff6d8',gema:'#e8a820'}},
+ {id:'v-obsidiana',nome:'Verso Obsidiana',preco:12000,t:{centro:'#ff3a5a',meio:'#2a1a2e',fundo:'#050308',risco:'#8a7a9a',brilho:'#ffb0c0',gema:'#ff1a3a'}},
+ {id:'v-solar',nome:'Verso Coroa Solar',preco:30000,t:{centro:'#fff0a0',meio:'#c04a10',fundo:'#1a0602',risco:'#ffb040',brilho:'#ffffff',gema:'#ff8a10'}}];
+const LOJA_TITULOS=[
+ {id:'t-estrela',nome:'Duelista das Estrelas',preco:500},
+ {id:'t-cacador',nome:'Caçador de Chefes',preco:2500},
+ {id:'t-fusoes',nome:'Mestre das Fusões',preco:8000},
+ {id:'t-tempestade',nome:'Senhor da Tempestade',preco:20000},
+ {id:'t-lenda',nome:'Lenda Abissal',preco:50000},
+ {id:'t-cosmos',nome:'Imperador do Cosmos',preco:120000}];
+const svgVerso=t=>`url('data:image/svg+xml,${encodeURIComponent(versoSVG(t)).replace(/'/g,'%27')}')`;
+function aplicarVerso(){const v=LOJA_VERSOS.find(x=>x.id===HIST?.verso&&HIST.loja?.includes(x.id));document.documentElement.style.setProperty('--verso-azul',svgVerso(v?v.t:VERSOS.azul))}
+const tituloAtual=()=>{const t=LOJA_TITULOS.find(x=>x.id===HIST.titulo&&HIST.loja?.includes(x.id));return t?t.nome:''};
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let uid=0,S;
@@ -6268,7 +6313,7 @@ const REDE=window.REDE_TESTE||(()=>{
 
 /* ---------- telas: entrar, cadastrar, salas ---------- */
 let EU=null,offSalas=null,salaEspera=null,fotoCadastro='';
-const tela=id=>{for(const t of ['telaLogin','telaInicio','telaDecks','telaTorneio','telaHistoria','telaPerfil'])$(t).hidden=t!==id};
+const tela=id=>{for(const t of ['telaLogin','telaInicio','telaDecks','telaTorneio','telaHistoria','telaPerfil','telaLoja'])$(t).hidden=t!==id};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fotoHTML=(foto,nome)=>foto?`<img src="${esc(foto)}" alt="">`:esc((nome||'?').trim().charAt(0).toUpperCase()||'?');
 const msgLogin=(t,ok=false)=>{$('msgLogin').textContent=t;$('msgLogin').classList.toggle('ok',ok)};
@@ -6332,7 +6377,7 @@ $('arqPerfil').onchange=async e=>{
  const arq=e.target.files[0];e.target.value='';
  try{const f=await lerFoto(arq);await REDE.salvarFoto(f);EU.foto=f;mostrarPerfil()}catch(er){$('msgSala').textContent=er.message||'Não consegui salvar a foto.'}
 };
-function mostrarPerfil(){$('fotoPerfil').innerHTML=fotoHTML(EU.foto,EU.nome);$('nomePerfil').textContent=EU.nome;const p=HIST.pers&&HIST.v[HIST.pers]?.dificil?chefeDe(HIST.pers):null;$('persPerfil').textContent=p?p.emb+' '+p.nome:'Duelista'}
+function mostrarPerfil(){$('fotoPerfil').innerHTML=fotoHTML(EU.foto,EU.nome);$('nomePerfil').textContent=EU.nome;$('nomePerfil').title=tituloAtual();const p=HIST.pers&&HIST.v[HIST.pers]?.dificil?chefeDe(HIST.pers):null;$('persPerfil').textContent=(p?p.emb+' ':'')+(tituloAtual()||(p?p.nome:'Duelista'))}
 
 function abrirInicio(){
  tela('telaInicio');mostrarPerfil();
@@ -6473,7 +6518,7 @@ const habTxt=c=>c.hab?`Habilidade <b>${esc(c.hab.nome)}</b>: ${esc(c.hab.desc)}`
 const pips=r=>['facil','normal','dificil'].map(k=>`<i class="${r&&r[k]?'ok':''}" title="${DIFS[k].nome}${r&&r[k]?': vencido':''}"></i>`).join('');
 function renderHistoria(){
  const feitos=CAPITULOS.filter(c=>venceuCap(c.deck)).length;
- $('histProg').textContent=`${feitos} de ${CAPITULOS.length} chefes derrotados`;
+ $('histProg').textContent=`${feitos} de ${CAPITULOS.length} chefes derrotados · ${(HIST.pts||0).toLocaleString('pt-BR')} pontos`;
  $('histCaps').innerHTML=CAPITULOS.map((c,i)=>{const livre=capLivre(i),r=HIST.v[c.deck];
   return`<button class="hist-cap ${i===histVendo?'on':''} ${livre?'':'bloq'}" data-cap="${i}">${livre?emblema(c):'<div class="hist-emb bloq"><span>🔒</span></div>'}
    <div><small>${c.tutorial?'Tutorial':'Capítulo '+(i+1)}</small><b>${livre?esc(c.nome):'Bloqueado'}</b><span>${livre?esc(DECKS[c.deck].nome):'Vença o chefe anterior'}</span></div><div class="pips">${pips(r)}</div></button>`}).join('');
@@ -6525,17 +6570,41 @@ function historiaFim(venc){
  if(venc!==0)return{tit:'Derrota',txt:`${c.nome}: “${c.ganha}”`};
  const r=HIST.v[c.deck]||(HIST.v[c.deck]={});
  const novoCap=!venceuCap(c.deck),novaDif=!r[H.dif];
- r[H.dif]=1;salvarHist();
- const ganhos=[];
+ r[H.dif]=1;const pts=pontosDe(H.cap,H.dif);HIST.pts=(HIST.pts||0)+pts;salvarHist();
+ const ganhos=[`+${pts.toLocaleString('pt-BR')} pontos (você tem ${HIST.pts.toLocaleString('pt-BR')}). Gaste na Loja.`];
  if(novoCap&&!c.tutorial)ganhos.push(`Deck ${DECKS[c.deck].nome} liberado.`);
  if(novoCap&&CAPITULOS[H.cap+1])ganhos.push(`Capítulo ${H.cap+2} aberto: ${CAPITULOS[H.cap+1].nome} espera por você.`);
  if(novoCap&&!CAPITULOS[H.cap+1])ganhos.push('Você derrotou todos os chefes!');
  if(novaDif&&H.dif==='normal')ganhos.push(`Carta ${FUSOES_INFO[c.deck].nome} liberada! Ela entra 2 vezes no deck ${DECKS[c.deck].nome}, e as 3 fusões dele ficam nas Cartas Especiais.`);
  if(novaDif&&H.dif==='dificil')ganhos.push(`Personagem ${c.nome} conquistado! Equipe na tela do Modo História.`);
- if(!ganhos.length)ganhos.push('Você já tinha essa recompensa.');
+ if(ganhos.length===1)ganhos.push('Você já tinha as outras recompensas deste nível.');
  return{tit:'Vitória!',txt:`${c.nome}: “${c.perde}” ${ganhos.join(' ')}`};
 }
 $('btnHistoria2').onclick=abrirHistoria;
+/* ---------- tela Loja ---------- */
+let lojaVolta='telaInicio';
+function abrirLoja(de){lojaVolta=de||(EU?'telaInicio':'telaLogin');tela('telaLoja');renderLoja()}
+function renderLoja(){
+ const pts=HIST.pts||0,tem=id=>(HIST.loja||[]).includes(id),f=n=>n.toLocaleString('pt-BR');
+ $('lojaPts').textContent=f(pts);
+ const difs=['facil','normal','dificil'];
+ $('lojaTabela').innerHTML=`<table><thead><tr><th>Chefe</th>${difs.map(d=>`<th>${DIFS[d].nome}</th>`).join('')}</tr></thead><tbody>${CAPITULOS.map((c,i)=>`<tr><td>${capLivre(i)?esc(c.nome):'???'}</td>${difs.map(d=>`<td>${f(pontosDe(i,d))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const botao=(it,equipado)=>tem(it.id)?(equipado?'<button class="btn" disabled>Em uso</button>':`<button class="btn" data-equipar="${it.id}">Usar</button>`):`<button class="btn ouro" data-comprar="${it.id}" ${pts<it.preco?'disabled':''}>${f(it.preco)} pts</button>`;
+ const padraoV=!LOJA_VERSOS.some(v=>v.id===HIST.verso&&tem(v.id));
+ $('lojaVersos').innerHTML=`<div class="loja-item"><div class="loja-verso" style="background-image:${svgVerso(VERSOS.azul)}"></div><b>Verso Clássico</b>${padraoV?'<button class="btn" disabled>Em uso</button>':'<button class="btn" data-equipar="v-padrao">Usar</button>'}</div>`+
+  LOJA_VERSOS.map(v=>`<div class="loja-item ${tem(v.id)?'tem':''}"><div class="loja-verso" style="background-image:${svgVerso(v.t)}"></div><b>${esc(v.nome)}</b>${botao(v,HIST.verso===v.id)}</div>`).join('');
+ const semT=!tituloAtual();
+ $('lojaTitulos').innerHTML=`<div class="loja-item"><div class="loja-titulo">Duelista</div><b>Sem título</b>${semT?'<button class="btn" disabled>Em uso</button>':'<button class="btn" data-equipar="t-padrao">Usar</button>'}</div>`+
+  LOJA_TITULOS.map(t=>`<div class="loja-item ${tem(t.id)?'tem':''}"><div class="loja-titulo">${esc(t.nome)}</div><b>Título</b>${botao(t,HIST.titulo===t.id)}</div>`).join('');
+}
+$('telaLoja').onclick=e=>{
+ const c=e.target.closest('[data-comprar]'),q=e.target.closest('[data-equipar]');
+ if(c){const id=c.dataset.comprar,it=[...LOJA_VERSOS,...LOJA_TITULOS].find(x=>x.id===id);if(!it||(HIST.loja||[]).includes(id)||(HIST.pts||0)<it.preco)return;
+  HIST.pts-=it.preco;HIST.loja=[...(HIST.loja||[]),id];if(id[0]==='v')HIST.verso=id;else HIST.titulo=id;aplicarVerso();salvarHist();renderLoja();return}
+ if(q){const id=q.dataset.equipar;if(id==='v-padrao')HIST.verso='';else if(id==='t-padrao')HIST.titulo='';else if(id[0]==='v')HIST.verso=id;else HIST.titulo=id;aplicarVerso();salvarHist();renderLoja()}
+};
+$('btnLoja').onclick=()=>abrirLoja('telaInicio');$('btnLojaHist').onclick=()=>abrirLoja('telaHistoria');
+$('btnVoltarLoja').onclick=()=>{if(lojaVolta==='telaHistoria')abrirHistoria();else if(lojaVolta==='telaInicio'&&EU)abrirInicio();else tela('telaLogin')};
 /* ---------- tela Perfil ---------- */
 let TROCANDO=false,perfilVolta='telaInicio';
 function abrirPerfil(){perfilVolta=EU?'telaInicio':'telaLogin';tela('telaPerfil');renderPerfil()}
