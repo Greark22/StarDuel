@@ -654,6 +654,7 @@ div.fus-op{cursor:default}
 .booster-carta.rev.r2 .bc-frente,.booster-carta.rev.r3 .bc-frente{box-shadow:0 0 22px var(--r)}
 .bc-rar{position:absolute;left:0;right:0;bottom:-20px;font:800 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--r)}
 .bc-nova{position:absolute;top:-8px;left:-8px;z-index:3;background:#3fbf7f;color:#04140a;font:900 11px Inter,sans-serif;border-radius:20px;padding:3px 8px}
+.loja-retro{margin:10px 0;padding:10px 14px;border:1px solid rgba(232,200,96,.45);border-radius:10px;background:rgba(232,200,96,.08);color:#e8c860;font-weight:600}
 .loja-titulo{min-height:52px;display:grid;place-items:center;font:italic 600 16px/1.2 var(--tit,serif);color:#e8c860}
 @media (max-width:700px){
 .tela{display:block}
@@ -907,6 +908,7 @@ div.fus-op{cursor:default}
     <button class="btn ghost" id="btnVoltarLoja">Voltar</button>
   </header>
   <div class="loja-corpo">
+    <p class="loja-retro" id="lojaRetro" hidden></p>
     <div class="loja-tabela" id="lojaTabela"></div>
     <h2 class="loja-tit">Boosters</h2><p class="loja-sub">Cada booster traz 5 cartas aleatórias do tipo escolhido. Quanto mais raro o booster, maior a chance de cartas raras, mas as lendárias continuam difíceis. As cartas vão para a sua coleção e podem entrar no deck próprio.</p>
     <div id="lojaBoosters"></div>
@@ -1290,10 +1292,18 @@ const DIFS={
  dificil:{nome:'Difícil',desc:'O chefe tem 8000 PV, 6 cartas e enxerga as suas cartas viradas.',premio:c=>`O personagem ${c.nome}`}
 };
 const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||'',pts:+h.pts||0,cartas:h.cartas&&typeof h.cartas==='object'?h.cartas:{},loja:Array.isArray(h.loja)?h.loja:[],verso:h.verso||'',titulo:h.titulo||''}}catch(e){return{v:{},pers:'',pts:0,cartas:{},loja:[],verso:'',titulo:''}}};
-let HIST=lerHist();setTimeout(()=>{try{aplicarVerso()}catch(e){}},0);
+let HIST=lerHist();setTimeout(()=>{try{aplicarVerso()}catch(e){}try{if(pagarAntigos())salvarHist()}catch(e){}},0);
+/* pontos das vitórias de antes da Loja: pagos uma vez só, marcados em HIST.pago */
+let retroGanho=0;
+function pagarAntigos(){
+ HIST.pago=HIST.pago||{};let g=0;
+ CAPITULOS.forEach((c,i)=>{const r=HIST.v[c.deck];if(!r)return;const p=HIST.pago[c.deck]||(HIST.pago[c.deck]={});
+  for(const k of ['facil','normal','dificil'])if(r[k]&&!p[k]){p[k]=1;g+=pontosDe(i,k)}});
+ if(g){HIST.pts=(HIST.pts||0)+g;retroGanho+=g}return g;
+}
 const salvarHist=()=>{try{localStorage.setItem('duelo-historia',JSON.stringify(HIST))}catch(e){}if(EU&&REDE.salvarHistoria)REDE.salvarHistoria(HIST).catch(()=>{})};
 // junta o progresso salvo na conta com o deste navegador (vale sempre o que foi mais longe)
-function juntarHist(h){if(!h||!h.v)return;for(const [d,r] of Object.entries(h.v)){const a=HIST.v[d]||(HIST.v[d]={});for(const k of ['facil','normal','dificil'])if(r&&r[k])a[k]=1}if(!HIST.pers&&h.pers)HIST.pers=h.pers;HIST.pts=Math.max(HIST.pts||0,+h.pts||0);HIST.cartas=HIST.cartas||{};if(h.cartas&&typeof h.cartas==='object')for(const [id,n] of Object.entries(h.cartas))HIST.cartas[id]=Math.max(HIST.cartas[id]||0,+n||0);HIST.loja=[...new Set([...(HIST.loja||[]),...(Array.isArray(h.loja)?h.loja:[])])];if(!HIST.verso&&h.verso)HIST.verso=h.verso;if(!HIST.titulo&&h.titulo)HIST.titulo=h.titulo;aplicarVerso()}
+function juntarHist(h){if(!h||!h.v)return;for(const [d,r] of Object.entries(h.v)){const a=HIST.v[d]||(HIST.v[d]={});for(const k of ['facil','normal','dificil'])if(r&&r[k])a[k]=1}if(!HIST.pers&&h.pers)HIST.pers=h.pers;{const hp=h.pago&&typeof h.pago==='object'?h.pago:{};let rp=+h.pts||0;HIST.pago=HIST.pago||{};CAPITULOS.forEach((c,i)=>{const r=h.v[c.deck];if(!r)return;for(const k of ['facil','normal','dificil'])if(r[k]){if(!hp[c.deck]?.[k])rp+=pontosDe(i,k);(HIST.pago[c.deck]||(HIST.pago[c.deck]={}))[k]=1}});HIST.pts=Math.max(HIST.pts||0,rp);pagarAntigos()}HIST.cartas=HIST.cartas||{};if(h.cartas&&typeof h.cartas==='object')for(const [id,n] of Object.entries(h.cartas))HIST.cartas[id]=Math.max(HIST.cartas[id]||0,+n||0);HIST.loja=[...new Set([...(HIST.loja||[]),...(Array.isArray(h.loja)?h.loja:[])])];if(!HIST.verso&&h.verso)HIST.verso=h.verso;if(!HIST.titulo&&h.titulo)HIST.titulo=h.titulo;aplicarVerso()}
 const venceuCap=d=>{const r=HIST.v[d];return!!(r&&(r.facil||r.normal||r.dificil))};
 const capLivre=i=>i===0||venceuCap(CAPITULOS[i-1].deck);
 const deckLivre=d=>d==='base'||d==='proprio'||venceuCap(d);
@@ -6654,7 +6664,7 @@ function historiaFim(venc){
  if(venc!==0)return{tit:'Derrota',txt:`${c.nome}: “${c.ganha}”`};
  const r=HIST.v[c.deck]||(HIST.v[c.deck]={});
  const novoCap=!venceuCap(c.deck),novaDif=!r[H.dif];
- r[H.dif]=1;const pts=pontosDe(H.cap,H.dif);HIST.pts=(HIST.pts||0)+pts;salvarHist();
+ r[H.dif]=1;HIST.pago=HIST.pago||{};(HIST.pago[c.deck]||(HIST.pago[c.deck]={}))[H.dif]=1;const pts=pontosDe(H.cap,H.dif);HIST.pts=(HIST.pts||0)+pts;salvarHist();
  const ganhos=[`+${pts.toLocaleString('pt-BR')} pontos (você tem ${HIST.pts.toLocaleString('pt-BR')}). Gaste na Loja.`];
  if(novoCap&&!c.tutorial)ganhos.push(`Deck ${DECKS[c.deck].nome} liberado.`);
  if(novoCap&&CAPITULOS[H.cap+1])ganhos.push(`Capítulo ${H.cap+2} aberto: ${CAPITULOS[H.cap+1].nome} espera por você.`);
@@ -6671,6 +6681,7 @@ function abrirLoja(de){lojaVolta=de||(EU?'telaInicio':'telaLogin');tela('telaLoj
 function renderLoja(){
  const pts=HIST.pts||0,tem=id=>(HIST.loja||[]).includes(id),f=n=>n.toLocaleString('pt-BR');
  $('lojaPts').textContent=f(pts);
+ $('lojaRetro').hidden=!retroGanho;$('lojaRetro').textContent=`Você recebeu ${f(retroGanho)} pontos pelos chefes que já tinha vencido antes da Loja existir.`;
  renderBoosters(pts);
  const difs=['facil','normal','dificil'];
  $('lojaTabela').innerHTML=`<table><thead><tr><th>Chefe</th>${difs.map(d=>`<th>${DIFS[d].nome}</th>`).join('')}</tr></thead><tbody>${CAPITULOS.map((c,i)=>`<tr><td>${capLivre(i)?esc(c.nome):'???'}</td>${difs.map(d=>`<td>${f(pontosDe(i,d))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
