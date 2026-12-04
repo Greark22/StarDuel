@@ -709,6 +709,8 @@ div.fus-op{cursor:default}
 .busca-ef select{min-width:200px}
 .busca-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute,#9a958a)}
 .perf-titulo{display:block;color:#e8c860;font:italic 600 15px/1.3 var(--tit,serif);margin:2px 0}
+.deck-carta .obtida-tag{position:absolute;top:-8px;left:-6px;z-index:3;background:#3fbf7f;color:#04140a;font:800 11px/1 Inter,sans-serif;border-radius:20px;padding:4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.deck-carta.obtida .card{box-shadow:0 0 0 2px #3fbf7f,0 0 14px rgba(63,191,127,.45)}
 .loja-titulo{min-height:52px;display:grid;place-items:center;font:italic 600 16px/1.2 var(--tit,serif);color:#e8c860}
 @media (max-width:700px){
 .tela{display:block}
@@ -804,6 +806,8 @@ div.fus-op{cursor:default}
 @keyframes bafGira{to{transform:rotate(360deg)}}
 @keyframes bafBrilho{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(2.4) rotate(45deg)}}
 @media (max-width:700px){
+.deck-carta .obtida-tag{font-size:9px;padding:3px 6px;left:-4px}
+
 .loja-layout{grid-template-columns:1fr;gap:12px}.loja-abas{position:static;flex-direction:row;overflow-x:auto;padding:6px}.loja-abas small{display:none}.loja-abas button{flex:none;white-space:nowrap}.loja-grade.packs{grid-template-columns:repeat(2,minmax(0,1fr))}.loja-grade.packs .pack{--w:136px;--k:.9}
 
 .busca-faixas label{flex:1 1 100%}.busca-faixas input{flex:1}.busca-ef select{flex:1;min-width:0}
@@ -6582,7 +6586,7 @@ function renderDecks(){
  const grupos=tipos.map(([t,nome])=>{
   const it=d.cartas.filter(([id])=>DBI[id].tipo===t).sort((a,b)=>(DBI[a[0]].estrelas||0)-(DBI[b[0]].estrelas||0));
   if(!it.length)return'';
-  return`<div class="deck-grupo"><h3>${nome} (${conta(it)})</h3><div class="deck-grade">${it.map(([id,n])=>{const c=DBI[id];return`<div class="deck-carta"><span class="qtd">×${n}</span>${cartaHTML({...c,uid:-1})}${t==='monstro'?`<p>${c.texto}</p>`:''}</div>`}).join('')}</div></div>`;
+  return`<div class="deck-grupo"><h3>${nome} (${conta(it)})</h3><div class="deck-grade">${it.map(([id,n])=>{const c=DBI[id];const ob=!deckLivre(decksVendo)&&HIST.cartas?.[id]>0;return`<div class="deck-carta ${ob?'obtida':''}"><span class="qtd">×${n}</span>${ob?`<span class="obtida-tag">✓ Carta já obtida</span>`:''}${cartaHTML({...c,uid:-1})}${t==='monstro'?`<p>${c.texto}</p>`:''}</div>`}).join('')}</div></div>`;
  }).join('');
  $('verDeck').innerHTML=`<div class="deck-cab"><h2>${d.nome}</h2>${decksVendo===DECK_ESCOLHIDO?'<button class="btn" disabled>Deck em uso</button>':!deckLivre(decksVendo)?'<button class="btn" disabled>🔒 Bloqueado</button>':`<button class="btn ouro" id="btnUsarDeck">Usar este deck</button>`}</div><p class="deck-resumo">${d.desc}${deckLivre(decksVendo)?'':` <b class="alerta-txt">Para usar este deck, vença ${chefeDe(decksVendo).nome} no Modo História.</b>`}</p>${grupos}${especiaisHTML(decksVendo)}`;
 }
