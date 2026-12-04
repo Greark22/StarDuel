@@ -655,6 +655,16 @@ div.fus-op{cursor:default}
 .bc-rar{position:absolute;left:0;right:0;bottom:-20px;font:800 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--r)}
 .bc-nova{position:absolute;top:-8px;left:-8px;z-index:3;background:#3fbf7f;color:#04140a;font:900 11px Inter,sans-serif;border-radius:20px;padding:3px 8px}
 .loja-retro{margin:10px 0;padding:10px 14px;border:1px solid rgba(232,200,96,.45);border-radius:10px;background:rgba(232,200,96,.08);color:#e8c860;font-weight:600}
+.busca{margin:12px 0 16px;padding:12px;border:1px solid var(--linha);border-radius:12px;background:rgba(255,255,255,.03);display:grid;gap:10px}
+.busca input,.busca select{background:rgba(0,0,0,.35);border:1px solid var(--linha);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;min-width:0}
+.busca input:focus,.busca select:focus{outline:none;border-color:var(--ouro)}
+.busca-nome input{width:100%;box-sizing:border-box;font-size:15px}
+.busca-faixas{display:flex;flex-wrap:wrap;gap:10px 18px}
+.busca-faixas label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute,#9a958a)}
+.busca-faixas label>span{font-weight:700;color:var(--ink);min-width:52px}
+.busca-faixas input{width:74px}.busca-faixas i{font-style:normal}
+.busca-ef select{min-width:200px}
+.busca-rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute,#9a958a)}
 .loja-titulo{min-height:52px;display:grid;place-items:center;font:italic 600 16px/1.2 var(--tit,serif);color:#e8c860}
 @media (max-width:700px){
 .tela{display:block}
@@ -750,6 +760,8 @@ div.fus-op{cursor:default}
 @keyframes bafGira{to{transform:rotate(360deg)}}
 @keyframes bafBrilho{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(2.4) rotate(45deg)}}
 @media (max-width:700px){
+.busca-faixas label{flex:1 1 100%}.busca-faixas input{flex:1}.busca-ef select{flex:1;min-width:0}
+
 .booster-carta{--cw:96px;--ch:calc(96px*1.397)}.booster-cartas{gap:10px}
 .baf-faixa{height:38vh}.baf-faixa img{left:50%!important;margin-left:-25vh}.baf-txt b{-webkit-text-stroke:2px #12320e}.baf-txt{top:calc(50% - 19vh - 30px)}}
 
@@ -1720,7 +1732,7 @@ function raridade(c){
 const TIPOS_BOOSTER=[{id:'monstro',nome:'Monstros',icone:'🐉',cor:['#2a5aa8','#0c1a3a'],f:c=>c.tipo==='monstro'&&!c.fusao},{id:'magia',nome:'Magias',icone:'✨',cor:['#7a3ab0','#1e0c34'],f:c=>c.tipo==='magia'&&c.como!=='fusao'},{id:'armadilha',nome:'Armadilhas',icone:'🪤',cor:['#a8283a','#2e0a10'],f:c=>c.tipo==='armadilha'},{id:'campo',nome:'Campos',icone:'🏞️',cor:['#2a8a4a','#0a2614'],f:c=>c.tipo==='campo'},{id:'fusao',nome:'Fusão',icone:'🌀',cor:['#c0861e','#2e1a04'],f:c=>c.fusao||c.como==='fusao'}];
 /* chance de cada raridade por carta, conforme a raridade do booster */
 const CHANCES_BOOSTER=[[75,20,4,1],[35,50,12,3],[20,35,40,5],[15,30,40,15]];
-const precoBooster=r=>1000*Math.pow(2,r);
+const precoBooster=r=>1000*Math.pow(3,r);
 const CARTAS_POR_BOOSTER=5;
 function chancesReais(tipo,r){const pool=DB.filter(TIPOS_BOOSTER.find(t=>t.id===tipo).f);const w=CHANCES_BOOSTER[r].map((p,k)=>pool.some(c=>raridade(c)===k)?p:0);const tot=w.reduce((a,b)=>a+b,0);return w.map(x=>x/tot)}
 function abrirBoosterSorteio(tipo,r){
@@ -6520,6 +6532,35 @@ function renderDecks(){
  }).join('');
  $('verDeck').innerHTML=`<div class="deck-cab"><h2>${d.nome}</h2>${decksVendo===DECK_ESCOLHIDO?'<button class="btn" disabled>Deck em uso</button>':!deckLivre(decksVendo)?'<button class="btn" disabled>🔒 Bloqueado</button>':`<button class="btn ouro" id="btnUsarDeck">Usar este deck</button>`}</div><p class="deck-resumo">${d.desc}${deckLivre(decksVendo)?'':` <b class="alerta-txt">Para usar este deck, vença ${chefeDe(decksVendo).nome} no Modo História.</b>`}</p>${grupos}${especiaisHTML(decksVendo)}`;
 }
+/* ---------- busca de cartas (Minhas cartas e deck próprio) ---------- */
+let BUSCA={nome:'',estMin:'',estMax:'',atkMin:'',atkMax:'',defMin:'',defMax:'',efeito:''};
+const EFEITOS_BUSCA=[['compra','Comprar cartas',/compr/i],['cura','Curar PV',/recuper/i],['dano','Dano ao oponente',/dano|perde \d+ PV|tira \d+ PV/i],['destruir','Destruir cartas',/destr/i],['forca','Fortalecer (ganha ATK/DEF)',/ganha/i],['enfraquece','Enfraquecer (perde ATK/DEF)',/perdem? \d+ de (ATK|DEF)|perde 500 de ATK e DEF/i],['anula','Anular ataque',/anul/i],['posicao','Mudar posição (defesa)',/em defesa/i],['mao','Voltar para a mão',/m[ãa]o/i],['cemiterio','Cemitério',/cemit/i],['ataque','Ataque especial',/ataca|atacar/i],['protege','Proteção',/não é destruído|não funcionam/i],['fusao','Fusão',/fus[ãa]o/i],['sem','Monstro sem efeito',null]];
+const semAcento=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const buscaAtiva=()=>Object.values(BUSCA).some(v=>v!=='');
+function passaBusca(c){
+ const B=BUSCA,n=v=>v===''?null:+v;
+ if(B.nome&&!semAcento(c.nome).includes(semAcento(B.nome).trim()))return false;
+ const faixa=(val,mi,ma)=>{mi=n(mi);ma=n(ma);if(mi==null&&ma==null)return true;if(c.tipo!=='monstro')return false;return(mi==null||val>=mi)&&(ma==null||val<=ma)};
+ if(!faixa(c.estrelas||0,B.estMin,B.estMax)||!faixa(c.atk||0,B.atkMin,B.atkMax)||!faixa(c.def||0,B.defMin,B.defMax))return false;
+ if(B.efeito){const e=EFEITOS_BUSCA.find(x=>x[0]===B.efeito);if(!e)return true;
+  if(e[0]==='sem')return c.tipo==='monstro'&&!c.hab&&!c.fusao;
+  if(e[0]==='fusao')return!!(c.fusao||c.como==='fusao');
+  if(c.tipo==='monstro'&&!c.hab)return false;if(!e[2].test(c.texto||''))return false}
+ return true;
+}
+function buscaHTML(qtd){
+ const B=BUSCA,num=(id,ph,st)=>`<input type="number" inputmode="numeric" id="b-${id}" data-b="${id}" value="${esc(B[id])}" placeholder="${ph}" step="${st}" min="0">`;
+ return`<div class="busca">
+  <div class="busca-nome"><input type="search" id="b-nome" data-b="nome" value="${esc(B.nome)}" placeholder="🔎 Procurar pelo nome da carta" autocomplete="off"></div>
+  <div class="busca-faixas">
+   <label><span>Estrelas</span>${num('estMin','mín',1)}<i>a</i>${num('estMax','máx',1)}</label>
+   <label><span>ATK</span>${num('atkMin','mín',100)}<i>a</i>${num('atkMax','máx',100)}</label>
+   <label><span>DEF</span>${num('defMin','mín',100)}<i>a</i>${num('defMax','máx',100)}</label>
+   <label class="busca-ef"><span>Efeito</span><select id="b-efeito" data-b="efeito"><option value="">Qualquer efeito</option>${EFEITOS_BUSCA.map(([id,nome])=>`<option value="${id}" ${B.efeito===id?'selected':''}>${nome}</option>`).join('')}</select></label>
+  </div>
+  <div class="busca-rodape"><span>${buscaAtiva()?`${qtd} carta${qtd===1?'':'s'} encontrada${qtd===1?'':'s'}`:'Use os campos para filtrar. Estrelas, ATK e DEF valem só para monstros.'}</span>${buscaAtiva()?'<button class="btn ghost" data-limpar-busca>Limpar busca</button>':''}</div>
+ </div>`;
+}
 // coleção: soma das cópias de cada carta nos decks liberados + Cartas Especiais liberadas no Normal
 function minhaColecao(){
  const m={};const add=(id,n,de)=>{const x=m[id]||(m[id]={c:DBI[id],n:0,de:[]});x.n+=n;if(!x.de.includes(de))x.de.push(de)};
@@ -6533,12 +6574,13 @@ function renderColecao(col){
  const ord=(a,b)=>(a.fusao?1:0)-(b.fusao?1:0)||ordemTipo[a.tipo]-ordemTipo[b.tipo]||(a.estrelas||0)-(b.estrelas||0)||a.nome.localeCompare(b.nome);
  const filtros=[['todos','Todas'],['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos'],['especiais','Especiais']];
  const passa=c=>decksFiltro==='todos'||(decksFiltro==='especiais'?(c.fusao||c.como==='fusao'):(c.tipo===decksFiltro&&!c.fusao&&c.como!=='fusao'));
- const todas=DB.filter(passa).sort(ord),tenho=todas.filter(c=>col.tem(c.id)),falta=todas.filter(c=>!col.tem(c.id));
+ const todas=DB.filter(c=>passa(c)&&passaBusca(c)).sort(ord),tenho=todas.filter(c=>col.tem(c.id)),falta=todas.filter(c=>!col.tem(c.id));
  const porTipo=t=>col.itens.filter(x=>x.c.tipo===t&&!x.c.fusao).reduce((a,x)=>a+x.n,0);
  const cartao=(c,q)=>{const x=col.itens.find(i=>i.c.id===c.id);const R=RARIDADES[raridade(c)];return`<div class="deck-carta ${q?'':'travada'}" title="${q?'Vem de: '+esc(x.de.join(', ')):'Ainda não liberada'}"><span class="qtd">×${q}</span>${cartaHTML({...c,uid:-1})}<p class="esp-nome">${esc(c.nome)}</p><p class="rar-tag" style="--r:${R.cor}">${R.nome}</p></div>`};
  $('verDeck').innerHTML=`<div class="deck-cab"><h2>Minhas cartas</h2><span class="contador ok">${col.total} cartas</span></div>
   <p class="deck-resumo">Todas as cartas que você tem, somando as cópias dos decks liberados, das Cartas Especiais e dos boosters da Loja. São ${col.itens.length} cartas diferentes de ${DB.length}: ${porTipo('monstro')} monstros, ${porTipo('magia')} magias, ${porTipo('armadilha')} armadilhas e ${porTipo('campo')} campos. Passe o mouse numa carta para ver de onde ela vem.</p>
   <div class="filtros">${filtros.map(([f,nome])=>`<button class="${f===decksFiltro?'on':''}" data-filtro="${f}">${nome}</button>`).join('')}</div>
+  ${buscaHTML(todas.length)}
   <div class="deck-grupo"><h3>Você tem (${tenho.length})</h3>${tenho.length?`<div class="deck-grade">${tenho.map(c=>cartao(c,col.tem(c.id))).join('')}</div>`:'<p class="deck-resumo">Nenhuma carta deste tipo ainda.</p>'}</div>
   ${falta.length?`<div class="deck-grupo"><h3>Ainda não liberadas (${falta.length})</h3><p class="deck-resumo">Vença os chefes do Modo História para liberar os decks e as Cartas Especiais, ou compre boosters na Loja.</p><div class="deck-grade">${falta.map(c=>cartao(c,0)).join('')}</div></div>`:''}`;
 }
@@ -6564,8 +6606,8 @@ function renderMontador(){
  const ordemTipo={monstro:0,magia:1,armadilha:2,campo:3};
  const ord=(a,b)=>ordemTipo[a.tipo]-ordemTipo[b.tipo]||(a.estrelas||0)-(b.estrelas||0)||a.nome.localeCompare(b.nome);
  const filtros=[['todos','Todas'],['monstro','Monstros'],['magia','Magias'],['armadilha','Armadilhas'],['campo','Campos'],['especiais','Especiais']];
- const colecao=DB.filter(c=>!c.fusao&&c.como!=='fusao'&&(decksFiltro==='todos'||c.tipo===decksFiltro)).sort(ord);
- const especiais=decksFiltro==='todos'||decksFiltro==='especiais'?`<div class="mont-esp"><h3>Cartas Especiais</h3><p class="deck-resumo">A Fusão de cada deck pode entrar no seu deck próprio (até 2 vezes). Os monstros de fusão não entram no deck: eles ficam na zona Cartas Especiais quando o deck tem a Fusão do mesmo tema.</p>${DECKS_HIST.map(d=>especiaisFusao(d,qtd,n)).join('')}</div>`:'';
+ const colecao=DB.filter(c=>!c.fusao&&c.como!=='fusao'&&(decksFiltro==='todos'||c.tipo===decksFiltro)&&passaBusca(c)).sort(ord);
+ const especiais=!buscaAtiva()&&(decksFiltro==='todos'||decksFiltro==='especiais')?`<div class="mont-esp"><h3>Cartas Especiais</h3><p class="deck-resumo">A Fusão de cada deck pode entrar no seu deck próprio (até 2 vezes). Os monstros de fusão não entram no deck: eles ficam na zona Cartas Especiais quando o deck tem a Fusão do mesmo tema.</p>${DECKS_HIST.map(d=>especiaisFusao(d,qtd,n)).join('')}</div>`:'';
  const noDeck=DECK_PROPRIO.map(([id,q])=>[DBI[id],q]).sort((a,b)=>ord(a[0],b[0]));
  const porTipo=t=>DECK_PROPRIO.filter(([id])=>DBI[id].tipo===t).reduce((a,[,q])=>a+q,0);
  const usando=DECK_ESCOLHIDO==='proprio';
@@ -6580,6 +6622,8 @@ function renderMontador(){
    </section>
    <section class="mont-colecao">
     <div class="filtros">${filtros.map(([f,nome])=>`<button class="${f===decksFiltro?'on':''}" data-filtro="${f}">${nome}</button>`).join('')}</div>
+    ${buscaHTML(colecao.length)}
+    ${colecao.length?'':'<p class="vazio-lista">Nenhuma carta com esses filtros.</p>'}
     <div class="deck-grade">${colecao.map(c=>{const q=qtd[c.id]||0,lim=limiteCarta(c),cheio=q>=lim||n>=TAM_DECK;if(!cartaLivre(c.id))return`<div class="deck-carta travada" title="Libere o deck desta carta no Modo História">${q?`<span class="qtd">${q}/${lim}</span>`:''}${cartaHTML({...c,uid:-1})}</div>`;return`<button class="deck-carta pegar ${cheio?'cheio':''}" data-por="${c.id}" title="${cheio?(q>=lim?'Limite desta carta atingido':'O deck já tem 40 cartas'):'Colocar no deck'}">${q?`<span class="qtd">${q}/${lim}</span>`:''}${cartaHTML({...c,uid:-1})}</button>`}).join('')}</div>
     ${especiais}
    </section>
@@ -6599,6 +6643,9 @@ $('verDeck').onclick=e=>{
  const p=e.target.closest('[data-por]');if(p){mexerProprio(p.dataset.por,1);return}
  if(e.target.closest('#btnLimparProprio')){DECK_PROPRIO=[];salvarProprio();renderDecks()}
 };
+$('verDeck').oninput=e=>{const k=e.target.dataset?.b;if(!k)return;BUSCA[k]=e.target.value;const id=e.target.id;let pos=null;try{pos=e.target.selectionStart}catch(er){}
+ const sy=window.scrollY;renderDecks();const el=$(id);if(el){el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(er){}}window.scrollTo(0,sy)};
+$('verDeck').addEventListener('click',e=>{if(e.target.closest('[data-limpar-busca]')){for(const k in BUSCA)BUSCA[k]='';renderDecks()}});
 $('verDeck').oncontextmenu=e=>{const p=e.target.closest('[data-por]');if(p){e.preventDefault();mexerProprio(p.dataset.por,-1)}};
 $('verDeck').onchange=e=>{if(e.target.id==='baseProprio'&&DECKS[e.target.value]&&deckLivre(e.target.value)){DECK_PROPRIO=limparLista(DECKS[e.target.value].cartas.map(x=>[...x]));salvarProprio();renderDecks()}};
 $('btnDecks').onclick=abrirDecks;$('btnDecksLogin').onclick=abrirDecks;
