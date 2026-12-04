@@ -1218,7 +1218,7 @@ const CAPITULOS=[
 const DIFS={
  facil:{nome:'Fácil',desc:'O chefe começa com 3000 PV e 4 cartas na mão.',premio:c=>c.tutorial?'Conclui o tutorial e abre o próximo capítulo':`Libera o deck ${DECKS[c.deck].nome}`},
  normal:{nome:'Normal',desc:'Duelo justo: os dois com 4000 PV e 5 cartas. O chefe usa a carta Fusão.',premio:c=>`A carta ${FUSOES_INFO[c.deck].nome}: entra no seu deck ${DECKS[c.deck].nome} e libera 3 monstros de fusão`},
- dificil:{nome:'Difícil',desc:'O chefe tem 8000 PV, 6 cartas, invoca 2 monstros por turno e enxerga as suas cartas viradas.',premio:c=>`O personagem ${c.nome}`}
+ dificil:{nome:'Difícil',desc:'O chefe tem 8000 PV, 6 cartas e enxerga as suas cartas viradas.',premio:c=>`O personagem ${c.nome}`}
 };
 const lerHist=()=>{try{const h=JSON.parse(localStorage.getItem('duelo-historia')||'{}');return{v:h.v||{},pers:h.pers||''}}catch(e){return{v:{},pers:''}}};
 let HIST=lerHist();
@@ -6422,7 +6422,7 @@ function iniciarChefe(i,dif){
  while(P.mao.length<maoChefe)comprar(1);
  S.fx.clear();
  P.pv={facil:3000,normal:4000,dificil:8000}[dif];
- if(dif==='dificil'){P.invMax=2;P.veOculto=true}
+ if(dif==='dificil'){P.veOculto=true}
  setWho();render();
  $('who1').querySelector('.name').textContent=c.nome;$('who1').querySelector('.avatar').innerHTML=c.retrato?`<img src="${c.retrato}" alt="">`:c.emb;P.hab=c.hab?.id||null;
  $('ovMoeda').hidden=true;
